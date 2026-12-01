@@ -21,6 +21,13 @@
     { id: 3, name: 'Стальные инструменты', bonus: 1.0,  cost: 10000 }, // ×2
   ];
 
+  // t47: Market II
+  const BUY_BACK_COST = 100;      // 100 gold
+  const BUY_BACK_GIVE = 5;        // → 5 stone
+  const BULK_BATCH = 10;          // ×10 — тап = batch из 10 рецептов
+  const SURPLUS_AT = 100;         // ресурс > 100 → surplus
+  const SURPLUS_BONUS = 1.05;     // +5% gold
+
   function smithyCount() {
     let n = 0;
     GM.state.cells.forEach((cell) => cell.slots.forEach((s) => { if (s && s.type === 'smithy') n++; }));
@@ -68,16 +75,42 @@
     const mk = marketCount();
     const treeM = GM.trees && GM.trees.treeOwned('i2') ? 2 : 1;
     const convM = GM.research ? GM.research.mults(GM.state).conv : 1; // t46: Trade Routes +10% output
+    // t47: surplus — ресурс >100 → +5% gold
+    const surplusM = s.resources[r.in] > SURPLUS_AT ? SURPLUS_BONUS : 1;
     // Ручной: 1x. Market: 2x. Tree i2: 2x.
     const mult = (mk > 0 ? 2 : 1) * treeM;
     let done = 0;
     for (let i = 0; i < count; i++) {
       if (s.resources[r.in] < r.n * mult) break;
       s.resources[r.in] -= r.n * mult;
-      s.resources[r.out] += r.v * mult * convM;
+      s.resources[r.out] += r.v * mult * convM * surplusM;
       done++;
     }
-    return { ok: done > 0, done, err: done === 0 ? 'мало ресурсов' : null };
+    return { ok: done > 0, done, surplus: surplusM, err: done === 0 ? 'мало ресурсов' : null };
+  }
+
+  // t47: buy-back — 100 gold → 5 stone (когда ресурсов нет, gold есть)
+  function buyBack() {
+    const s = GM.state;
+    if (s.gold < BUY_BACK_COST) return { ok: false, err: 'мало золота: нужно ' + BUY_BACK_COST + '🪙' };
+    s.gold -= BUY_BACK_COST;
+    s.resources.stone += BUY_BACK_GIVE;
+    return { ok: true, cost: BUY_BACK_COST, gain: BUY_BACK_GIVE };
+  }
+
+  // t47: bulk ×10 — batch из 10 рецептов за 1 тап. 1 Market = 10, 2+ = 20.
+  function bulkMult() {
+    const mk = marketCount();
+    return BULK_BATCH * (mk >= 2 ? 2 : 1);
+  }
+
+  // t47: surplus bonus — активен, если ресурс > SURPLUS_AT
+  function surplusActive(res) {
+    return (GM.state.resources[res] || 0) > SURPLUS_AT;
+  }
+
+  function surplusMult(res) {
+    return surplusActive(res) ? SURPLUS_BONUS : 1;
   }
 
   // t18: Авто-конверсия — каждый Market торгует 1x/s.
@@ -147,7 +180,9 @@
 
   GM.market = {
     MARKET_RECIPES, TOOL_LEVELS,
+    BUY_BACK_COST, BUY_BACK_GIVE, BULK_BATCH, SURPLUS_AT, SURPLUS_BONUS,
     smithyCount, marketCount, smithyTick, marketConvert, marketAutoRate, marketAutoTick,
+    buyBack, bulkMult, surplusActive, surplusMult,
     toolBonus, toolInfo, buyTool,
   };
 })();

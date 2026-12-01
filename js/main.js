@@ -337,11 +337,12 @@
     const body = p.querySelector('.panel-body');
     let rows = '';
     for (const r of GM.market.MARKET_RECIPES) {
-      rows += '<div class="conv-row"><span class="conv-name">' + r.name + '</span><button class="conv-btn" data-rc="' + r.id + '">×1</button><button class="conv-btn" data-rm="' + r.id + '">max</button></div>';
+      rows += '<div class="conv-row"><span class="conv-name" data-res="' + r.in + '">' + r.name + '</span><button class="conv-btn" data-rc="' + r.id + '">×1</button><button class="conv-btn" data-rb="' + r.id + '">×10</button><button class="conv-btn" data-rm="' + r.id + '">max</button></div>';
     }
     body.innerHTML = '<div class="conv-sub" id="conv-smithy">Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (авто)</div>' +
       '<div class="conv-sub" id="conv-auto">Market: авто —</div>' +
       '<div id="conv-recipes">' + rows + '</div>' +
+      '<div class="conv-back"><span class="conv-back-label">Buy-back: 100🪙 → 5 🪨</span><button class="conv-btn buy-back-btn" id="buy-back-btn">Купить</button></div>' +
       '<div class="conv-tools"><span class="conv-tools-label" id="conv-tools"></span><button class="conv-btn tool-btn" id="conv-buytool"></button></div>';
     p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -357,6 +358,22 @@
       toast(r.ok ? '💱 ×' + r.done : r.err);
       render();
     }));
+    // t47: ×10 bulk — batch из 10 рецептов (1 Market = 10, 2+ = 20)
+    p.querySelectorAll('.conv-btn[data-rb]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.market.marketConvert(b.dataset.rb, GM.market.bulkMult());
+      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); if (GM._tutEvent) GM._tutEvent({ type: 'convert' }); }
+      toast(r.ok ? '💱 ×' + r.done + (r.surplus > 1 ? ' (+5% surplus)' : '') : r.err);
+      render();
+    }));
+    // t47: buy-back
+    el('buy-back-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.market.buyBack();
+      if (r.ok) { if (GM.sound) GM.sound.convert(); toast('🪨 +' + r.gain + ' stone (−' + r.cost + '🪙)'); }
+      else toast(r.err);
+      render();
+    });
     el('conv-buytool').addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.buyTool();
@@ -377,13 +394,23 @@
       : 'Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (построй Smithy)';
     // t18: авто-конверсия — скорость Market
     const autoRate = m.marketAutoRate ? m.marketAutoRate() : 0;
-    el('conv-auto').textContent = 'Market: авто ' + (autoRate > 0 ? autoRate + 'x/s' : '— (построй Market)');
+    const bulkN = m.bulkMult ? m.bulkMult() : 10;
     for (const r of m.MARKET_RECIPES) {
       const mult = (mk > 0 ? 2 : 1) * (GM.trees && GM.trees.treeOwned('i2') ? 2 : 1);
       const can = s.resources[r.in] >= r.n * mult;
+      const names = document.querySelector('.conv-row .conv-name[data-res="' + r.in + '"]') ||
+        document.querySelector('.conv-row:has([data-rc="' + r.id + '"]) .conv-name');
       document.querySelectorAll('.conv-btn[data-rc="' + r.id + '"]')[0].disabled = !can;
+      document.querySelectorAll('.conv-btn[data-rb="' + r.id + '"]')[0].disabled = !can;
       document.querySelectorAll('.conv-btn[data-rm="' + r.id + '"]')[0].disabled = !can;
+      // t47: surplus badge — ресурс >100 → +5%
+      if (names) names.innerHTML = r.name + (m.surplusActive(r.in) ? ' <span class="surplus-badge">+5%</span>' : '');
     }
+    // t47: buy-back
+    const bb = el('buy-back-btn');
+    if (bb) bb.disabled = s.gold < m.BUY_BACK_COST;
+    // t47: bulk count in auto line
+    el('conv-auto').textContent = 'Market: авто ' + (autoRate > 0 ? autoRate + 'x/s' : '— (построй Market)') + ' · ×10 = ' + bulkN;
     const ti = m.toolInfo();
     el('conv-tools').textContent = '🔧 ' + s.tools + ' · rate +' + Math.round(ti.bonus * 100) + '%';
     const bt = el('conv-buytool');
