@@ -796,6 +796,12 @@
         }
       }
     }
+    if (GM.taxes) { // t53: налог 24h
+      const t53 = GM.taxes.tick();
+      if (t53 > 0) {
+        toast('🏛 Налог: -' + t53 + '🪙');
+      }
+    }
     if (GM.crafting) GM.crafting.tick(dt); // t44: сброс бафов
     if (GM.mutation) { // t51: мутация — spawn 0.1%/tick после cooldown
       const spawned = GM.mutation.tick(dt);
@@ -854,6 +860,7 @@
     if (GM.weather) GM.weather.mount(); // t49: погода
     if (GM.mutation) GM.mutation.mount(); // t51: мутация
     if (GM.merge) GM.merge.mount(); // t52: слияние
+    if (GM.taxes) GM.taxes.mount(); // t53: налоги
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

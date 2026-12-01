@@ -42,6 +42,8 @@
       mutation: { cellIdx: -1, slotIdx: -1, until: 0, burnUntil: 0 }, // t51: мутантные здания
       mutationCdUntil: 0,        // t51: cooldown мутации
       merges: 0,                 // t52: счётчик слияний
+      taxLast: Date.now(),      // t53: timestamp последнего налога (сдвигается на 24h)
+      taxPaid: 0,                // t53: всего уплачено
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -104,6 +106,9 @@
       state.mutation = (data.mutation && typeof data.mutation === 'object') ? { cellIdx: Number.isFinite(data.mutation.cellIdx) ? data.mutation.cellIdx : -1, slotIdx: Number.isFinite(data.mutation.slotIdx) ? data.mutation.slotIdx : -1, until: Number.isFinite(data.mutation.until) ? data.mutation.until : 0, burnUntil: Number.isFinite(data.mutation.burnUntil) ? data.mutation.burnUntil : 0 } : { cellIdx: -1, slotIdx: -1, until: 0, burnUntil: 0 }; // t51: migration
       state.mutationCdUntil = Number.isFinite(data.mutationCdUntil) ? data.mutationCdUntil : 0; // t51: migration
       state.merges = Number.isFinite(data.merges) ? data.merges : 0; // t52: migration
+      state.taxLast = Number.isFinite(data.taxLast) ? data.taxLast : 0; // t53: migration (0 → now on load)
+      state.taxPaid = Number.isFinite(data.taxPaid) ? data.taxPaid : 0; // t53: migration
+      if (state.taxLast === 0) state.taxLast = Date.now(); // t53: первый налог через 24h
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

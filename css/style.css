@@ -602,3 +602,10 @@ body.wx-heat { filter: brightness(1.05) saturate(1.1); }
 .merge-info { font-size: 13px; color: #ecc; text-align: center; padding: 4px 0; }
 .merge-btn { border: 1px solid rgba(200, 120, 255, .5); background: linear-gradient(90deg, rgba(200, 120, 255, .12), rgba(120, 200, 255, .08)); min-height: 44px; }
 .merge-btn:hover { box-shadow: 0 0 10px rgba(200, 120, 255, .4); }
+
+// t53: налоги (неон-жёлтый)
+.tax-panel { border-color: #fc4; }
+.tax-panel .panel-body { display: flex; flex-direction: column; gap: 4px; }
+.tax-due { font-size: 14px; color: #fd8; font-weight: 700; }
+.tax-rate { font-size: 12px; color: #9a8; }
+.tax-paid { font-size: 11px; color: #8890a8; }
