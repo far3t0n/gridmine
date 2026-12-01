@@ -252,7 +252,7 @@ ok('factory +1/s gold (no gold mine)', Math.abs(r9.gold - 1) < 1e-9);
 // i4: energy x2
 GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
 GM.build(0, 1, 'quarry');
-GM.automation.upgrade();
+GM.automation.upgrade(); // L2
 T9.buyNode('i1'); T9.buyNode('i2'); T9.buyNode('i3'); T9.buyNode('i4');
 GM.build(0, 2, 'factory');
 const r10 = GM.rates();
@@ -276,3 +276,69 @@ ok('i5 before others fail', !T9.buyNode('i5').ok);
 ok('nextNode industry = i1', T9.nextNode('industry') && T9.nextNode('industry').id === 'i1');
 // mining sequence still works
 ok('nextNode mining = m1', T9.nextNode() && T9.nextNode().id === 'm1');
+
+// ===== t10: Инфраструктура =====
+console.log('--- t10: infra tree ---');
+const T10 = GM.trees;
+
+// sequence: f2 before f1 fails
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+ok('f2 before f1 fail', !T10.buyNode('f2').ok);
+ok('f5 before others fail', !T10.buyNode('f5').ok);
+ok('nextNode infra = f1', T10.nextNode('infra') && T10.nextNode('infra').id === 'f1');
+ok('nextNode mining still = m1', T10.nextNode() && T10.nextNode().id === 'm1');
+
+// f1: adjacency +50% (pair 1.2 → 1.3)
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'quarry');
+GM.build(0, 2, 'lumber_mill');
+GM.automation.upgrade(); // L2
+let r = GM.rates();
+ok('f0: pair 1.2 stone', Math.abs(r.stone - 1.2) < 1e-9);
+T10.buyNode('f1');
+r = GM.rates();
+ok('f1: pair 1.8 stone', Math.abs(r.stone - 1.8) < 1e-9);
+ok('f1: pair 1.8 wood', Math.abs(r.wood - 1.8) < 1e-9);
+
+// f1: smithy triple 1.5 → 2.25
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 2, 'smithy');
+GM.build(0, 1, 'mine');
+GM.build(0, 3, 'coal_mine');
+ok('smithy convRate 1.5', Math.abs(GM.convRate() - 1.5) < 1e-9);
+T10.buyNode('f1');
+ok('f1: smithy convRate 2.25', Math.abs(GM.convRate() - 2.25) < 1e-9);
+
+// f4: scaleDebuff -50%
+GM.state = GM.freshState(); s = GM.state; s.gold = 300000;
+s.captured = 10;
+ok('debuff 10 = 0.75', GM.scaleDebuff() === 0.75);
+T10.buyNode('f1'); T10.buyNode('f2'); T10.buyNode('f3'); T10.buyNode('f4');
+ok('f4: debuff 10 = 0.875', Math.abs(GM.scaleDebuff() - 0.875) < 1e-9);
+ok('f4: debuff 3 = 1', GM.scaleDebuff.call ? (s.captured = 3, GM.scaleDebuff() === 1) : false);
+
+// f5: cell cost -50%
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+ok('cellCost base 500', GM.cellCost() === 500);
+T10.buyNode('f1'); T10.buyNode('f2'); T10.buyNode('f3'); T10.buyNode('f4'); T10.buyNode('f5');
+ok('f5: cellCost 250', GM.cellCost() === 250);
+const bc = GM.buyCell();
+ok('f5: buy cell for 250', bc.ok && Math.abs(s.gold - (100000 - 42500 - 250)) < 1e-9 && GM.cellCount() === 2);
+
+// f2: offlineCap
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+ok('offlineCap base 4h', GM.trees.offlineCap() === 14400);
+T10.buyNode('f1'); T10.buyNode('f2');
+ok('f2: offlineCap 8h', GM.trees.offlineCap() === 28800);
+
+// f3: rateCap helper
+ok('rateCap base 100', GM.trees.rateCap().cap === 100);
+T10.buyNode('f3');
+ok('f3: rateCap 150', GM.trees.rateCap().cap === 150);
+
+// infra full: 5 nodes, gold spent = 500+2000+5000+10000+25000
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+T10.buyNode('f1'); T10.buyNode('f2'); T10.buyNode('f3'); T10.buyNode('f4'); T10.buyNode('f5');
+ok('infra 5 nodes owned', GM.state.trees.length === 5);
+ok('infra gold spent 42500', Math.abs(s.gold - (100000 - 42500)) < 1e-9);
+ok('nextNode infra = null after all', T10.nextNode('infra') === null);

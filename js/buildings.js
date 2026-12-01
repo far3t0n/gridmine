@@ -61,15 +61,16 @@
     const slot = GM.state.cells[cellIdx].slots[slotIdx];
     if (!slot) return null;
     // Smithy в центре: Mine и Coal Mine оба рядом → +50% конверсия
+    const am = GM.trees && GM.trees.adjacencyMult ? GM.trees.adjacencyMult() : 1; // t10 f1: +50%
     if (slot.type === 'smithy') {
       if (hasNeighborType(cellIdx, slotIdx, ['mine']) && hasNeighborType(cellIdx, slotIdx, ['coal_mine'])) {
-        return { convRate: 1.5 };
+        return { convRate: 1.5 * am };
       }
       return null;
     }
     const p = PAIR_BONUS[slot.type];
     if (p && hasNeighborType(cellIdx, slotIdx, [p.partner])) {
-      return { res: p.res, rate: p.rate };
+      return { res: p.res, rate: p.rate * am };
     }
     return null;
   }

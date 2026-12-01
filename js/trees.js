@@ -1,4 +1,4 @@
-// trees.js — деревья улучшений (t08: Добыча, t09: Промышленность)
+// trees.js — деревья улучшений (t08: Добыча, t09: Промышленность, t10: Инфраструктура)
 (function () {
   'use strict';
 
@@ -22,8 +22,17 @@
     { id: 'i5', name: 'Авто-конверсия',   desc: 'Market авто ×2', cost: 25000 },
   ];
 
-  const TREES = { mining: TREE_MINING, industry: TREE_INDUSTRY };
-  const ALL = TREE_MINING.concat(TREE_INDUSTRY);
+  // ===== t10: Инфраструктура =====
+  const TREE_INFRA = [
+    { id: 'f1', name: 'Дороги',     desc: 'соседство +50%',        cost: 500 },
+    { id: 'f2', name: 'Склады',    desc: 'offline cap +4ч',       cost: 2000 },
+    { id: 'f3', name: 'Логистика', desc: 'rate cap +50%',         cost: 5000 },
+    { id: 'f4', name: 'Управление', desc: 'дебафф масштаба -50%', cost: 10000 },
+    { id: 'f5', name: 'Империя',   desc: 'клетки -50% цена',      cost: 25000 },
+  ];
+
+  const TREES = { mining: TREE_MINING, industry: TREE_INDUSTRY, infra: TREE_INFRA };
+  const ALL = TREE_MINING.concat(TREE_INDUSTRY, TREE_INFRA);
   const byId = {};
   for (const n of ALL) byId[n.id] = n;
 
@@ -43,7 +52,9 @@
     const n = byId[id];
     if (!n) return { ok: false, err: 'нет узла' };
     if (treeOwned(id)) return { ok: false, err: 'уже куплено' };
-    const treeArr = TREES.mining.some((t) => t.id === id) ? TREES.mining : TREES.industry;
+    let treeArr = TREES.mining;
+    if (TREES.industry.some((t) => t.id === id)) treeArr = TREES.industry;
+    if (TREES.infra.some((t) => t.id === id)) treeArr = TREES.infra;
     if (!prevOwned(treeArr, id)) {
       const idx = treeArr.findIndex((t) => t.id === id);
       return { ok: false, err: 'сначала: ' + treeArr[idx - 1].name };
@@ -79,13 +90,37 @@
   }
 
   function nextNode(tree) {
-    const arr = tree === 'industry' ? TREE_INDUSTRY : TREE_MINING;
+    const arr = TREES[tree] || TREE_MINING;
     return arr.find((n) => !treeOwned(n.id)) || null;
   }
 
+  // ===== t10: эффекты Инфраструктуры =====
+  // f1: Дороги — соседство +50% (пары 1.2→1.3, тройка Smithy 1.5→2.25)
+  function adjacencyMult() {
+    return treeOwned('f1') ? 1.5 : 1;
+  }
+  // f2: Склады — offline cap 4ч + 4ч = 8ч (использует t12 offline)
+  function offlineCap() {
+    return 4 * 3600 * (treeOwned('f2') ? 2 : 1);
+  }
+  // f3: Логистика — rate cap +50% (мягкий кап: rate > cap → ×1.5)
+  function rateCap() {
+    const cap = 100 * (treeOwned('f3') ? 1.5 : 1);
+    return { cap, soft: 1.5 };
+  }
+  // f4: Управление — дебафф масштаба -50%
+  function debuffMult() {
+    return treeOwned('f4') ? 0.5 : 1;
+  }
+  // f5: Империя — цена клеток ×0.5
+  function cellCostMult() {
+    return treeOwned('f5') ? 0.5 : 1;
+  }
+
   GM.trees = {
-    TREE_MINING, TREE_INDUSTRY, TREES, byId,
+    TREE_MINING, TREE_INDUSTRY, TREE_INFRA, TREES, byId,
     treeOwned, buyNode, treeMult, nextNode,
     industryFlat, industryMult,
+    adjacencyMult, offlineCap, rateCap, debuffMult, cellCostMult,
   };
 })();

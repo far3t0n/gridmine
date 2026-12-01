@@ -34,22 +34,34 @@
   // Дебафф масштаба: 5+ клеток -5%, 8+ -15%, 10 -25%
   function scaleDebuff() {
     const n = cellCount();
-    if (n >= 10) return 0.75;
-    if (n >= 8) return 0.85;
-    if (n >= 5) return 0.95;
-    return 1;
+    let d = 1;
+    if (n >= 10) d = 0.75;
+    else if (n >= 8) d = 0.85;
+    else if (n >= 5) d = 0.95;
+    // t10 f4: Управление — дебафф -50%
+    const dm = GM.trees ? GM.trees.debuffMult() : 1;
+    return 1 - (1 - d) * dm;
   }
 
   function nextCell() {
     return CELL_DEFS.find((d) => d.idx === cellCount()) || null;
   }
 
+  // t10 f5: Империя — цена клеток ×0.5
+  function cellCost() {
+    const d = nextCell();
+    if (!d) return null;
+    const cm = GM.trees ? GM.trees.cellCostMult() : 1;
+    return Math.ceil(d.cost * cm);
+  }
+
   function buyCell() {
     const s = GM.state;
     const d = nextCell();
     if (!d) return { ok: false, err: 'максимум клеток' };
-    if (s.gold < d.cost) return { ok: false, err: 'мало золота: нужно ' + d.cost };
-    s.gold -= d.cost;
+    const cost = cellCost();
+    if (s.gold < cost) return { ok: false, err: 'мало золота: нужно ' + cost };
+    s.gold -= cost;
     s.captured += 1;
     return { ok: true, idx: d.idx, bonus: d.bonus };
   }
@@ -69,6 +81,7 @@
   GM.cellMult = cellMult;
   GM.scaleDebuff = scaleDebuff;
   GM.nextCell = nextCell;
+  GM.cellCost = cellCost;
   GM.buyCell = buyCell;
   GM.ensureCells = ensureCells;
 })();

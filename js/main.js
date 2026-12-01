@@ -167,6 +167,7 @@
   }
 
   function mountTreesPanel() {
+    mountTreeList(GM.trees.TREE_INFRA, 'Инфраструктура', '🛣');
     mountTreeList(GM.trees.TREE_INDUSTRY, 'Промышленность', '🏭');
     mountTreeList(GM.trees.TREE_MINING, 'Добыча', '⛏');
   }
@@ -190,6 +191,7 @@
     if (!GM.trees) return;
     renderTree(GM.trees.TREE_MINING);
     renderTree(GM.trees.TREE_INDUSTRY);
+    renderTree(GM.trees.TREE_INFRA);
   }
 
   function mountCellsPanel() {
@@ -219,7 +221,7 @@
       const d = document.createElement('div');
       d.className = 'cell-dot' + (i < n ? ' captured' : '') + (i === 0 ? ' hub' : '');
       d.textContent = i + 1;
-      d.title = i < n ? 'Клетка ' + (i + 1) : 'Клетка ' + (i + 1) + ' — ' + (GM.CELL_DEFS[i - 1] ? GM.CELL_DEFS[i - 1].cost : '?') + ' 🪙';
+      d.title = i < n ? 'Клетка ' + (i + 1) : 'Клетка ' + (i + 1) + ' — ' + (GM.CELL_DEFS[i - 1] ? fmt(GM.CELL_DEFS[i - 1].cost * (GM.trees ? GM.trees.cellCostMult() : 1)) : '?') + ' 🪙';
       map.appendChild(d);
     }
     const deb = GM.scaleDebuff();
@@ -227,9 +229,10 @@
     el('cells-info').textContent = '×' + mult.toFixed(2) + (deb < 1 ? ' · дебафф ×' + deb.toFixed(2) : '') + ' · ' + n + '/10';
     const nx = GM.nextCell();
     const btn = el('cells-buy');
+    const nxCost = GM.cellCost ? GM.cellCost() : (nx ? nx.cost : 0);
     if (nx) {
-      btn.textContent = '⬢ Захватить клетку ' + (n + 1) + ' (' + fmt(nx.cost) + '🪙 · +' + Math.round((nx.bonus - 1) * 100) + '%)';
-      btn.disabled = s.gold < nx.cost;
+      btn.textContent = '⬢ Захватить клетку ' + (n + 1) + ' (' + fmt(nxCost) + '🪙 · +' + Math.round((nx.bonus - 1) * 100) + '%)';
+      btn.disabled = s.gold < nxCost;
     } else {
       btn.textContent = 'максимум клеток';
       btn.disabled = true;
@@ -316,9 +319,13 @@
     last = now;
     const s = GM.state;
     const rates = GM.rates();
+    // t10 f3: Логистика — мягкий cap: rate > cap → ×1.5 (base 100/с)
+    const rc = GM.trees ? GM.trees.rateCap() : null;
     for (const r of GM.RESOURCES) {
-      if (r.id === 'gold') s.gold += rates.gold * dt;
-      else s.resources[r.id] += rates[r.id] * dt;
+      let v = rates[r.id];
+      if (rc && v > rc.cap) v = rc.cap * rc.soft;
+      if (r.id === 'gold') s.gold += v * dt;
+      else s.resources[r.id] += v * dt;
     }
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
