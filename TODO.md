@@ -4,7 +4,7 @@
 
 ## Приоритет 0 (каркас)
 - [x] [t01-framework.md](done/t01-framework.md) — index.html + state + css + hero + клетка
-- [x] [t02-buildings.md](tasks/t02-buildings.md) — 7 зданий в слоты
+- [x] [t02-buildings.md](done/t02-buildings.md) — 7 зданий в слоты
 - [x] [t03-resources.md](done/t03-resources.md) — 5 ресурсов, панель
 
 ## Приоритет 1 (механики)
@@ -22,3 +22,8 @@
 - [x] [t11-prestige.md](done/t11-prestige.md) — prestige: кристаллы
 - [x] [t12-offline-save.md](done/t12-offline-save.md) — offline 8ч + save/load
 - [x] [t13-mobile-sound.md](done/t13-mobile-sound.md) — mobile 375px + звук
+
+## Приоритет 4 (фиксы)
+- [ ] [t14-start-fix.md](tasks/t14-start-fix.md) — chicken-and-egg: 10 золота + 1 quarry
+- [ ] [t15-design-wide.md](tasks/t15-design-wide.md) — wide layout, 2 колонки, collapse
+- [ ] [t16-ui-reveal.md](tasks/t16-ui-reveal.md) — progressive reveal, first action
