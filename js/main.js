@@ -625,6 +625,7 @@
       if (r.id === 'gold') v *= gm; // t29: 2x gold
       if (rc && v > rc.cap * smult) v = rc.cap * smult * rc.soft; // t37: storage
       if (r.id === 'gold') { if (GM.shop) v += GM.shop.autoclickRate() * gm; s.gold += v * dt; earned += v * dt; } // t37: autoclick
+    if (GM.syndicate) { const syn = GM.syndicate.income(s); s.gold += syn * dt; s.totalGold = (s.totalGold || 0) + syn * dt; } // t42: syndicate
       else {
         s.resources[r.id] += v * dt;
         if (GM.achievements) { if (!s.totals) s.totals = { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }; s.totals[r.id] = (s.totals[r.id] || 0) + v * dt; } // t36
@@ -707,6 +708,7 @@
     mountShopPanel(); // t37
     if (GM.daily) GM.daily.mount(); // t38: daily bonus
     if (GM.boss) GM.boss.mount(); // t39: boss event
+    if (GM.syndicate) GM.syndicate.mount(); // t42: syndicate
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст
