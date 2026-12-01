@@ -57,6 +57,11 @@
       state.crystals = data.crystals || 0;
       state.totalGold = data.totalGold || 0;
       if (GM.ensureCells) GM.ensureCells();
+      // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
+      if (!state.cells[0].slots[2]) {
+        state.cells[0].slots[2] = { type: 'gold_mine', level: 1, count: 1 };
+        state.migratedT21 = true;
+      }
       return state;
     } catch (e) {
       state = freshState();
@@ -68,6 +73,10 @@
     state = freshState();
     save();
   }
+
+  // t21: один раз после load — true если старому save добавлен Gold Mine
+  GM.migrationToast = () => (state.migratedT21 ? '🪙 Gold Mine добавлен' : null);
+  GM.migrationDone = () => { state.migratedT21 = false; };
 
   // rate = gold/s из Gold Mine (0.5/с штучно), cellBonus — в future tasks
   function goldRate() {

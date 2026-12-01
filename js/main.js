@@ -453,6 +453,11 @@
       GM.offline.mountSavePanel();
       GM.offline.applyOfflineUI();
     }
+    // t21: toast, если старому save добавлен Gold Mine (один раз)
+    if (GM.migrationToast) {
+      const m = GM.migrationToast();
+      if (m) { GM.migrationDone(); toast(m); }
+    }
     mountTreesPanel();
     mountCellsPanel();
     mountAutoPanel();
