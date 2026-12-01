@@ -570,6 +570,7 @@
     mountPrestigePanel();
     mountMilestonesPanel();
     mountSoundBtn();
+    if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст
     if (GM.particles) GM.particles.start(); // t32: canvas overlay
     // t16: id для reveal-панелей (после всех mount — data-key уже стоит)
     document.querySelectorAll('.panel[data-key]').forEach((p) => { if (!p.id) p.id = 'panel-' + p.dataset.key; });

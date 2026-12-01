@@ -354,3 +354,25 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* t34: share-кнопка (footer, как sound-btn) */
+.share-btn {
+  position: fixed;
+  right: 14px;
+  bottom: 34px;
+  z-index: 80;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #00e5ff;
+  background: rgba(10, 14, 26, .85);
+  color: #00e5ff;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 229, 255, .3);
+  transition: box-shadow .15s, transform .1s;
+}
+.share-btn:hover {
+  box-shadow: 0 0 18px rgba(0, 229, 255, .6);
+  transform: translateY(-1px);
+}
