@@ -9,6 +9,7 @@
       gold: 0,
       resources: { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 },
       cells: [{ slots: new Array(10).fill(null) }],
+      automation: 1, // t05: уровень 1-4
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };

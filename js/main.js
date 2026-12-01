@@ -13,12 +13,43 @@
     const rates = GM.rates();
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
+    renderAuto();
     for (const r of GM.RESOURCES) {
       el('res-' + r.id).textContent = fmt(s.resources[r.id]);
       el('resrate-' + r.id).textContent = rates[r.id].toFixed(1) + '/s';
     }
     s.cells.forEach((cell, i) => renderCell(cell, i));
     if (menuSlot) renderMenu();
+  }
+
+  function renderAuto() {
+    const a = GM.automation;
+    if (!a) return;
+    const lvl = a.info();
+    const nx = a.next();
+    el('auto-level').textContent = lvl.id + ' · ' + lvl.name;
+    const btn = el('auto-upgrade');
+    if (nx) {
+      btn.textContent = '→ ' + nx.name + ' (' + fmt(nx.cost) + '🪙)';
+      btn.disabled = GM.state.gold < nx.cost;
+    } else {
+      btn.textContent = 'максимум';
+      btn.disabled = true;
+    }
+  }
+
+  function mountAutoPanel() {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    p.innerHTML = '<h2>Автоматизация</h2><div class="auto-row"><span class="auto-level" id="auto-level"></span><button class="auto-btn" id="auto-upgrade"></button></div>';
+    document.body.insertBefore(p, el('cell-slots').closest('.panel'));
+    el('auto-upgrade').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.automation.upgrade();
+      if (r.ok) toast('Автоматизация: ' + GM.automation.info().name);
+      else toast(r.err);
+      render();
+    });
   }
 
   function renderCell(cell, cellIdx) {
@@ -43,7 +74,12 @@
         d.title = title;
         d.addEventListener('click', (e) => {
         e.stopPropagation();
-        toggleMenu(cellIdx, i, d);
+        if (slot) {
+          const g = GM.automation.clickBuilding(cellIdx, i);
+          if (g > 0) toast('+' + g + ' ' + GM.buildingById[slot.type].resource);
+        } else {
+          toggleMenu(cellIdx, i, d);
+        }
       });
       }
       grid.appendChild(d);
@@ -131,6 +167,7 @@
   function init() {
     GM.load();
     GM.mountResPanel();
+    mountAutoPanel();
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();

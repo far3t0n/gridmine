@@ -83,3 +83,13 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 /* Соседство (t04) — glow на бонусных слотах */
 .slot.bonus { border-color: var(--neon-gold); box-shadow: 0 0 12px rgba(255, 209, 102, .55); animation: bonus-pulse 1.6s ease-in-out infinite; }
 @keyframes bonus-pulse { 50% { box-shadow: 0 0 20px rgba(255, 209, 102, .8); } }
+
+/* t05: автоматизация */
+.auto-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.auto-level { color: #7df9ff; font-size: 14px; }
+.auto-btn {
+  background: #101820; color: #ff2d95; border: 1px solid #ff2d95;
+  border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+  box-shadow: 0 0 8px rgba(255, 45, 149, .35);
+}
+.auto-btn:disabled { opacity: .4; box-shadow: none; cursor: default; }
