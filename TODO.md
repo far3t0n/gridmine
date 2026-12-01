@@ -11,7 +11,7 @@
 - [x] [t04-adjacency.md](done/t04-adjacency.md) — соседство: бонусы за пары
 - [x] [t05-automation.md](done/t05-automation.md) — 4 уровня автоматизации
 - [x] [t06-conversion.md](done/t06-conversion.md) — Smithy + Market, инструменты
-- [ ] [t07-cells.md](tasks/t07-cells.md) — 2-10 клеток, бонусы, дебафф
+- [x] [t07-cells.md](done/t07-cells.md) — 2-10 клеток, бонусы, дебафф
 
 ## Приоритет 2 (деревья)
 - [ ] [t08-tree-mining.md](tasks/t08-tree-mining.md) — дерево Добыча (5 узлов)
