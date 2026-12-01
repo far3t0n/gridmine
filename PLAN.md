@@ -106,3 +106,5 @@ css/
 
 ## Версия
 0.1.0 (заготовка)
+
+- 2026-12-01 t08: js/trees.js (TREE_MINING 5 узлов, buyNode последовательный, treeMult). state.trees. buildings.js: rates() × treeMult. main.js: панель "Добыча" (5 узлов,连线, buy), renderTrees. css: tree-*. sim 81/81, smoke PASS. Commit d38df29.
