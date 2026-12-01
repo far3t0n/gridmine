@@ -90,7 +90,7 @@
         d.title = 'Хаб';
       } else {
         const t = bonused[i];
-        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '') + (i === 1 && slot && slot.type === 'quarry' ? ' first-build' : '');
+        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '') + (i === 1 && slot && slot.type === 'quarry' ? ' first-build fa-target' : '');
         const b = slot ? GM.buildingById[slot.type] : null;
         d.textContent = b ? b.icon : '·';
         let title = b ? b.name + ' ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';
@@ -303,7 +303,8 @@
       ? 'Smithy ×' + sm + ' (+' + convMult + '% бонуса): 5 ⚙️ + 5 ⬛ → 1 🔧 · 🔧 ' + s.tools + ' · ' + Math.floor((s.smithyProgress || 0) * 100) + '%'
       : 'Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (построй Smithy)';
     for (const r of m.MARKET_RECIPES) {
-      const can = mk > 0 && s.resources[r.in] >= r.n;
+      const mult = (mk > 0 ? 2 : 1) * (GM.trees && GM.trees.treeOwned('i2') ? 2 : 1);
+      const can = s.resources[r.in] >= r.n * mult;
       document.querySelectorAll('.conv-btn[data-rc="' + r.id + '"]')[0].disabled = !can;
       document.querySelectorAll('.conv-btn[data-rm="' + r.id + '"]')[0].disabled = !can;
     }
