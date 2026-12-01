@@ -376,6 +376,11 @@
   function init() {
     GM.load();
     GM.mountResPanel();
+    if (GM.offline) {
+      GM.offline.setToast(toast);
+      GM.offline.mountSavePanel();
+      GM.offline.applyOfflineUI();
+    }
     mountTreesPanel();
     mountCellsPanel();
     mountAutoPanel();
@@ -387,7 +392,7 @@
     });
     render();
     setInterval(tick, 250);
-    setInterval(GM.save, 5000);
+    setInterval(GM.save, 30000); // t12: auto-save 30с
     window.addEventListener('beforeunload', GM.save);
   }
 

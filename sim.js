@@ -9,6 +9,7 @@ require('/home/u/gridmine/js/conversion.js');
 require('/home/u/gridmine/js/cells.js');
 require('/home/u/gridmine/js/trees.js');
 require('/home/u/gridmine/js/prestige.js');
+require('/home/u/gridmine/js/offline.js');
 const GM = window.GM;
 const A = GM.automation;
 let s = GM.state;
@@ -328,9 +329,9 @@ ok('f5: buy cell for 250', bc.ok && Math.abs(s.gold - (100000 - 42500 - 250)) < 
 
 // f2: offlineCap
 GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
-ok('offlineCap base 4h', GM.trees.offlineCap() === 14400);
+ok('offlineCap base 8h', GM.trees.offlineCap() === 28800);
 T10.buyNode('f1'); T10.buyNode('f2');
-ok('f2: offlineCap 8h', GM.trees.offlineCap() === 28800);
+ok('f2: offlineCap 12h', GM.trees.offlineCap() === 43200);
 
 // f3: rateCap helper
 ok('rateCap base 100', GM.trees.rateCap().cap === 100);
@@ -424,3 +425,78 @@ Object.assign(GM.state, JSON.parse(serialized));
 ok('t11: save/load crystals', GM.state.crystals === 7);
 ok('t11: save/load totalGold', Math.abs(GM.state.totalGold - 49e6) < 1e-9);
 ok('t11: save/load trees', GM.state.trees.length === 2);
+
+
+// ===== T12: offline + save =====
+console.log('--- t12: offline + save ---');
+const O = GM.offline;
+
+// cap: base 8h (task), f2 tree = 8h (already 28800)
+GM.state = GM.freshState(); s = GM.state;
+ok('t12: cap base 28800 (8h)', O.cap() === 28800);
+ok('t12: MAX_OFFLINE 8h', O.MAX_OFFLINE === 28800);
+
+// computeGains: quarry L2 1/s stone
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'quarry');
+GM.automation.upgrade(); // L2
+s.resources.stone = 0;
+const gains = O.computeGains(10);
+ok('t12: gains stone 10', Math.abs(gains.stone - 10) < 1e-9);
+ok('t12: state stone 10', Math.abs(s.resources.stone - 10) < 1e-9);
+
+// applyOffline: lastTick 2h ago -> 2h offline
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'quarry');
+GM.automation.upgrade();
+s.lastTick = Date.now() - 2 * 3600 * 1000;
+s.resources.stone = 0;
+const off = O.applyOffline();
+ok('t12: offline 2h detected', off && off.seconds === 7200);
+ok('t12: offline total 7200 stone', Math.abs(off.total - 7200) < 1e-9);
+ok('t12: state stone 7200', Math.abs(s.resources.stone - 7200) < 1e-9);
+
+// cap: 10h ago -> capped at 8h
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'quarry');
+GM.automation.upgrade();
+s.lastTick = Date.now() - 10 * 3600 * 1000;
+s.resources.stone = 0;
+const off2 = O.applyOffline();
+ok('t12: capped 8h', off2 && off2.seconds === 28800);
+ok('t12: capped total 28800', Math.abs(off2.total - 28800) < 1e-9);
+
+// gold: gold_mine 0.5/s L2, 1h -> 1800 gold
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'gold_mine');
+GM.automation.upgrade(); // L2
+s.gold = 0;
+s.lastTick = Date.now() - 3600 * 1000;
+s.totalGold = 0;
+const off3 = O.applyOffline();
+ok('t12: offline gold 1800', off3 && Math.abs(off3.total - 1800) < 1e-9);
+ok('t12: state gold 1800', Math.abs(s.gold - 1800) < 1e-9);
+ok('t12: totalGold 1800', Math.abs(s.totalGold - 1800) < 1e-9);
+
+// no offline: fresh lastTick = now
+GM.state = GM.freshState(); s = GM.state;
+ok('t12: no offline fresh', O.applyOffline() === null);
+
+// export/import roundtrip
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000; s.crystals = 3; s.trees = ['m1'];
+GM.build(0, 1, 'quarry'); // -10
+s.gold = 1234;
+const exp = O.exportSave();
+ok('t12: export json', exp.includes('1234') && exp.includes('"m1"'));
+const parsed = JSON.parse(exp);
+ok('t12: export v=1', parsed.v === 1 && parsed.state.gold === 1234);
+// import into fresh
+GM.state = GM.freshState();
+ok('t12: import ok', O.importSave(exp));
+ok('t12: import gold', GM.state.gold === 1234);
+ok('t12: import crystals', GM.state.crystals === 3);
+ok('t12: import trees', GM.state.trees.length === 1 && GM.state.trees[0] === 'm1');
+ok('t12: import quarry', GM.state.cells[0].slots[1] !== null);
+// import bad
+ok('t12: import bad json', !O.importSave('not json'));
+ok('t12: import bad obj', !O.importSave('{"foo":1}'));

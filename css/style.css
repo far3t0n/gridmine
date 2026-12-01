@@ -146,3 +146,8 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 }
 .prestige-btn:disabled { opacity: .4; box-shadow: none; cursor: default; }
 .prestige-warn { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+/* t12: save panel */
+.save-info { color: var(--dim); font-size: 12px; margin: 4px 0 8px; }
+.save-row { display: flex; gap: 8px; }
+.save-row .conv-btn { flex: 1; }

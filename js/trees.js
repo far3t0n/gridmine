@@ -99,9 +99,9 @@
   function adjacencyMult() {
     return treeOwned('f1') ? 1.5 : 1;
   }
-  // f2: Склады — offline cap 4ч + 4ч = 8ч (использует t12 offline)
+  // f2: Склады — offline cap 8ч + 4ч = 12ч (использует t12 offline)
   function offlineCap() {
-    return 4 * 3600 * (treeOwned('f2') ? 2 : 1);
+    return 8 * 3600 * (treeOwned('f2') ? 1.5 : 1);
   }
   // f3: Логистика — rate cap +50% (мягкий кап: rate > cap → ×1.5)
   function rateCap() {
