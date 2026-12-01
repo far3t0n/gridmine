@@ -108,3 +108,4 @@ css/
 0.1.0 (заготовка)
 
 - 2026-12-01 t08: js/trees.js (TREE_MINING 5 узлов, buyNode последовательный, treeMult). state.trees. buildings.js: rates() × treeMult. main.js: панель "Добыча" (5 узлов,连线, buy), renderTrees. css: tree-*. sim 81/81, smoke PASS. Commit d38df29.
+- 2026-12-01 t14: state.js: старт gold=10 + Quarry в слот 1 (chicken-and-egg). main.js: класс .first-build на первое здание (неон-пульс) + tooltip 'тапай: +1 камень'. css: .first-build pulse. sim: 6 новых тестов старта, 42 старых теста — clearSlot1() (демолиз стартового quarry перед build в слот 1). sim 175/175, smoke PASS (first-build в DOM). Commits t14 + done.

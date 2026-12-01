@@ -6,9 +6,9 @@
 
   function freshState() {
     return {
-      gold: 0,
+      gold: 10, // t14: старт 10 золота (chicken-and-egg)
       resources: { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 },
-      cells: [{ slots: new Array(10).fill(null) }],
+      cells: [{ slots: (function(){ const a = new Array(10).fill(null); a[1] = { type: 'quarry', level: 1, count: 1 }; return a; })() }], // t14: старт Quarry слот 1
       captured: 1, // t07: число захваченных клеток
       automation: 1, // t05: уровень 1-4
       tools: 0,          // t06: инструменты (Smithy)

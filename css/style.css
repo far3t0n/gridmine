@@ -178,3 +178,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   }
   .sound-btn.off { color: var(--muted); }
 }
+
+// t14: highlight первого здания (старт)
+.slot.first-build { border-color: var(--neon); box-shadow: 0 0 14px rgba(0, 245, 212, .7); animation: first-pulse 1.4s ease-in-out infinite; }
+@keyframes first-pulse { 50% { box-shadow: 0 0 22px rgba(0, 245, 212, .95); } }

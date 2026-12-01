@@ -24,6 +24,6 @@
 - [x] [t13-mobile-sound.md](done/t13-mobile-sound.md) — mobile 375px + звук
 
 ## Приоритет 4 (фиксы)
-- [ ] [t14-start-fix.md](tasks/t14-start-fix.md) — chicken-and-egg: 10 золота + 1 quarry
+- [x] [t14-start-fix.md](done/t14-start-fix.md) — chicken-and-egg: 10 золота + 1 quarry
 - [ ] [t15-design-wide.md](tasks/t15-design-wide.md) — wide layout, 2 колонки, collapse
 - [ ] [t16-ui-reveal.md](tasks/t16-ui-reveal.md) — progressive reveal, first action
