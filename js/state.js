@@ -1,0 +1,73 @@
+// state.js — state, save/load (Grid Mine)
+(function () {
+  'use strict';
+
+  const KEY = 'gridmine_save_v1';
+
+  function freshState() {
+    return {
+      gold: 0,
+      resources: { stone: 0, wood: 0, iron: 0, coal: 0 },
+      cells: [{ slots: new Array(10).fill(null) }],
+      // slot 0 = hub (fixed)
+      lastTick: Date.now(),
+    };
+  }
+
+  let state = freshState();
+
+  // GM.state — live-ссылка: запись снаружи (GM.state = x) меняет внутренний state
+  const GM = (window.GM = window.GM || {});
+  Object.defineProperty(GM, 'state', {
+    get: () => state,
+    set: (v) => { state = v; },
+    enumerable: true,
+  });
+
+  function save() {
+    try {
+      state.lastTick = Date.now();
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) { /* quota/private mode */ }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return state;
+      const data = JSON.parse(raw);
+      const base = freshState();
+      state = Object.assign(base, data);
+      state.resources = Object.assign({ stone: 0, wood: 0, iron: 0, coal: 0 }, data.resources);
+      if (!Array.isArray(state.cells) || state.cells.length === 0) {
+        state.cells = [{ slots: new Array(10).fill(null) }];
+      }
+      return state;
+    } catch (e) {
+      state = freshState();
+      return state;
+    }
+  }
+
+  function reset() {
+    state = freshState();
+    save();
+  }
+
+  // rate = gold/s из Gold Mine (0.5/с штучно), cellBonus — в future tasks
+  function goldRate() {
+    let rate = 0;
+    for (const cell of state.cells) {
+      for (const slot of cell.slots) {
+        if (slot && slot.type === 'gold_mine') rate += 0.5;
+      }
+    }
+    return rate;
+  }
+
+  GM.freshState = freshState;
+  GM.save = save;
+  GM.load = load;
+  GM.reset = reset;
+  GM.goldRate = goldRate;
+})();
