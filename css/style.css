@@ -73,3 +73,9 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   transition: opacity .2s, transform .2s; pointer-events: none; z-index: 60;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Панель ресурсов (t03) — 5 шт, иконка + число + rate */
+.res-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.res-item .ri-icon { display: block; font-size: 18px; }
+.res-item .ri-rate { display: block; font-size: 10px; color: var(--neon); font-weight: 400; }
+.res-gold { color: var(--neon-gold); }

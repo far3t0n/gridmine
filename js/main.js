@@ -13,10 +13,10 @@
     const rates = GM.rates();
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
-    el('res-stone').textContent = fmt(s.resources.stone);
-    el('res-wood').textContent = fmt(s.resources.wood);
-    el('res-iron').textContent = fmt(s.resources.iron);
-    el('res-coal').textContent = fmt(s.resources.coal);
+    for (const r of GM.RESOURCES) {
+      el('res-' + r.id).textContent = fmt(s.resources[r.id]);
+      el('resrate-' + r.id).textContent = rates[r.id].toFixed(1) + '/s';
+    }
     s.cells.forEach((cell, i) => renderCell(cell, i));
     if (menuSlot) renderMenu();
   }
@@ -116,16 +116,16 @@
     last = now;
     const s = GM.state;
     const rates = GM.rates();
-    s.resources.stone += rates.stone * dt;
-    s.resources.wood += rates.wood * dt;
-    s.resources.iron += rates.iron * dt;
-    s.resources.coal += rates.coal * dt;
-    s.gold += rates.gold * dt;
+    for (const r of GM.RESOURCES) {
+      if (r.id === 'gold') s.gold += rates.gold * dt;
+      else s.resources[r.id] += rates[r.id] * dt;
+    }
     render();
   }
 
   function init() {
     GM.load();
+    GM.mountResPanel();
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();

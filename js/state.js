@@ -7,7 +7,7 @@
   function freshState() {
     return {
       gold: 0,
-      resources: { stone: 0, wood: 0, iron: 0, coal: 0 },
+      resources: { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 },
       cells: [{ slots: new Array(10).fill(null) }],
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
@@ -38,7 +38,7 @@
       const data = JSON.parse(raw);
       const base = freshState();
       state = Object.assign(base, data);
-      state.resources = Object.assign({ stone: 0, wood: 0, iron: 0, coal: 0 }, data.resources);
+      state.resources = Object.assign({ stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 }, data.resources);
       if (!Array.isArray(state.cells) || state.cells.length === 0) {
         state.cells = [{ slots: new Array(10).fill(null) }];
       }
