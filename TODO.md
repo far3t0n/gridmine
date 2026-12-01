@@ -21,4 +21,4 @@
 ## Приоритет 3 (системы)
 - [x] [t11-prestige.md](done/t11-prestige.md) — prestige: кристаллы
 - [x] [t12-offline-save.md](done/t12-offline-save.md) — offline 8ч + save/load
-- [ ] [t13-mobile-sound.md](tasks/t13-mobile-sound.md) — mobile 375px + звук
+- [x] [t13-mobile-sound.md](done/t13-mobile-sound.md) — mobile 375px + звук
