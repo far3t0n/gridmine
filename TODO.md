@@ -5,7 +5,7 @@
 ## Приоритет 0 (каркас)
 - [x] [t01-framework.md](done/t01-framework.md) — index.html + state + css + hero + клетка
 - [x] [t02-buildings.md](tasks/t02-buildings.md) — 7 зданий в слоты
-- [ ] [t03-resources.md](tasks/t03-resources.md) — 5 ресурсов, панель
+- [x] [t03-resources.md](done/t03-resources.md) — 5 ресурсов, панель
 
 ## Приоритет 1 (механики)
 - [ ] [t04-adjacency.md](tasks/t04-adjacency.md) — соседство: бонусы за пары
