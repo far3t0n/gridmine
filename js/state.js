@@ -9,6 +9,7 @@
       gold: 0,
       resources: { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 },
       cells: [{ slots: new Array(10).fill(null) }],
+      captured: 1, // t07: число захваченных клеток
       automation: 1, // t05: уровень 1-4
       tools: 0,          // t06: инструменты (Smithy)
       toolsOwned: 0,     // t06: купленные уровни инструментов
@@ -43,12 +44,11 @@
       const base = freshState();
       state = Object.assign(base, data);
       state.resources = Object.assign({ stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 }, data.resources);
+      state.captured = data.captured || 1;
       state.tools = data.tools || 0;
       state.toolsOwned = data.toolsOwned || 0;
       state.smithyProgress = data.smithyProgress || 0;
-      if (!Array.isArray(state.cells) || state.cells.length === 0) {
-        state.cells = [{ slots: new Array(10).fill(null) }];
-      }
+      if (GM.ensureCells) GM.ensureCells();
       return state;
     } catch (e) {
       state = freshState();

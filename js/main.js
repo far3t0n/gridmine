@@ -14,6 +14,7 @@
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
     renderAuto();
+    renderCells();
     renderConversion();
     for (const r of GM.RESOURCES) {
       el('res-' + r.id).textContent = fmt(s.resources[r.id]);
@@ -139,6 +140,50 @@
 
   
 
+  function mountCellsPanel() {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    p.innerHTML = '<h2>Клетки</h2><div class="cells-map" id="cells-map"></div><div class="cells-info" id="cells-info"></div><button class="auto-btn cells-buy" id="cells-buy"></button>';
+    // вставить после hero, до первой панели
+    const first = document.querySelector('.panel');
+    document.body.insertBefore(p, first);
+    el('cells-buy').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.buyCell();
+      if (r.ok) toast('⬢ Клетка ' + GM.cellCount() + ' захвачена!');
+      else toast(r.err);
+      render();
+    });
+  }
+
+  function renderCells() {
+    if (!GM.CELL_DEFS) return;
+    const s = GM.state;
+    const map = el('cells-map');
+    if (!map) return;
+    map.innerHTML = '';
+    const n = GM.cellCount();
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('div');
+      d.className = 'cell-dot' + (i < n ? ' captured' : '') + (i === 0 ? ' hub' : '');
+      d.textContent = i + 1;
+      d.title = i < n ? 'Клетка ' + (i + 1) : 'Клетка ' + (i + 1) + ' — ' + (GM.CELL_DEFS[i - 1] ? GM.CELL_DEFS[i - 1].cost : '?') + ' 🪙';
+      map.appendChild(d);
+    }
+    const deb = GM.scaleDebuff();
+    const mult = GM.cellMult();
+    el('cells-info').textContent = '×' + mult.toFixed(2) + (deb < 1 ? ' · дебафф ×' + deb.toFixed(2) : '') + ' · ' + n + '/10';
+    const nx = GM.nextCell();
+    const btn = el('cells-buy');
+    if (nx) {
+      btn.textContent = '⬢ Захватить клетку ' + (n + 1) + ' (' + fmt(nx.cost) + '🪙 · +' + Math.round((nx.bonus - 1) * 100) + '%)';
+      btn.disabled = s.gold < nx.cost;
+    } else {
+      btn.textContent = 'максимум клеток';
+      btn.disabled = true;
+    }
+  }
+
   function mountConversionPanel() {
     const p = document.createElement('div');
     p.className = 'panel';
@@ -233,6 +278,7 @@
   function init() {
     GM.load();
     GM.mountResPanel();
+    mountCellsPanel();
     mountAutoPanel();
     mountConversionPanel();
     document.addEventListener('click', (e) => {

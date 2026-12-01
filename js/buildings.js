@@ -71,10 +71,11 @@
     return null;
   }
 
-  // rates: {stone, wood, iron, coal, gold} — соседство (t04), автоматизация (t05), клетки в t07
+  // rates: {stone, wood, iron, coal, gold} — соседство (t04), автоматизация (t05), клетки (t07)
   function rates() {
     const r = { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 };
-    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1);
+    const cm = GM.cellMult ? GM.cellMult() * GM.scaleDebuff() : 1;
+    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm;
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
         if (!slot) return;

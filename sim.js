@@ -6,6 +6,7 @@ require('/home/u/gridmine/js/buildings.js');
 require('/home/u/gridmine/js/resources.js');
 require('/home/u/gridmine/js/adjacency.js');
 require('/home/u/gridmine/js/conversion.js');
+require('/home/u/gridmine/js/cells.js');
 const GM = window.GM;
 const A = GM.automation;
 let s = GM.state;
@@ -117,4 +118,58 @@ ok('buy tool L3 ok', bt4.ok && s.toolsOwned === 3);
 ok('tool L3 bonus=2.75', Math.abs(C.toolBonus() - 2.75) < 1e-9);
 ok('tool max', !C.buyTool().ok);
 
-process.exit(0);
+
+// ===== T07: клетки =====
+const C7 = GM;
+GM.state = GM.freshState(); s = GM.state;
+ok('cellCount start=1', GM.cellCount() === 1);
+
+// buyCell: 1st cell = 500
+s.gold = 1000;
+const b1 = C7.buyCell();
+ok('buyCell 1 ok', b1.ok && GM.cellCount() === 2);
+ok('buyCell 1 cost 500', s.gold === 500);
+ok('cellMult after 1 = 1.10', Math.abs(GM.cellMult() - 1.10) < 1e-9);
+
+// buyCell 2nd = 2000
+s.gold = 2000;
+const b2 = C7.buyCell();
+ok('buyCell 2 ok', b2.ok && GM.cellCount() === 3);
+ok('cellMult after 2 = 1.375', Math.abs(GM.cellMult() - 1.375) < 1e-9);
+ok('scaleDebuff 3 cells = 1', GM.scaleDebuff() === 1);
+
+// scaleDebuff 5+ = -5%
+GM.state = GM.freshState(); s = GM.state; s.gold = 999999;
+for (let i = 0; i < 4; i++) C7.buyCell();
+ok('cellCount 5', GM.cellCount() === 5);
+ok('scaleDebuff 5 = 0.95', GM.scaleDebuff() === 0.95);
+
+// scaleDebuff 8+ = -15%
+for (let i = 0; i < 3; i++) C7.buyCell();
+ok('cellCount 8', GM.cellCount() === 8);
+ok('scaleDebuff 8 = 0.85', GM.scaleDebuff() === 0.85);
+
+// scaleDebuff 10 = -25%
+for (let i = 0; i < 2; i++) C7.buyCell();
+ok('cellCount 10', GM.cellCount() === 10);
+ok('scaleDebuff 10 = 0.75', GM.scaleDebuff() === 0.75);
+ok('no next cell', C7.nextCell() === null);
+ok('buyCell max fail', !C7.buyCell().ok);
+
+// rates: gold_mine in cell 1, 5 cells (mult 1.1*1.25*1.5*2=4.125, debuff 0.95)
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'gold_mine');
+GM.automation.upgrade(); // L2, rateMult 1
+s.gold = 500; C7.buyCell(); // cell 2, mult 1.1
+ok('rates gold 0.5*1.1=0.55', Math.abs(GM.rates().gold - 0.55) < 1e-9);
+
+// buyCell no gold
+GM.state = GM.freshState(); s = GM.state; s.gold = 100;
+ok('buyCell no gold', !C7.buyCell().ok);
+
+// ensureCells on fresh state
+GM.state = GM.freshState();
+C7.ensureCells();
+ok('ensureCells fresh 1', GM.cellCount() === 1);
+
+
