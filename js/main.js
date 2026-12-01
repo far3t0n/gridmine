@@ -5,6 +5,8 @@
   const GM = window.GM;
   const el = (id) => document.getElementById(id);
   const fmt = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'K' : Math.floor(n).toString());
+  const _renders = [];
+  GM.onRender = { add: (fn) => _renders.push(fn), remove: (fn) => { const i = _renders.indexOf(fn); if (i >= 0) _renders.splice(i, 1); } };
 
 
   // ===== t15: collapse panels + layout-right =====
@@ -50,6 +52,7 @@
     s.cells.forEach((cell, i) => renderCell(cell, i));
     if (menuSlot) renderMenu();
     if (GM.reveal) GM.reveal.firstAction(); // t16: после renderCell (slots пересозданы)
+    for (const fn of _renders) fn(); // t33: tutorial render hook
   }
 
   function renderAuto() {
@@ -118,6 +121,7 @@
             const rr = d.getBoundingClientRect();
             spawnFloat(rr.left + rr.width / 2, rr.top + 6, '+' + g, slot.type === 'gold_mine');
             if (GM.particles) GM.particles.spawn(rr.left + rr.width / 2, rr.top + 6, 'sparkle', 5);
+            if (GM._tutEvent) GM._tutEvent({ type: 'tap', cellIdx, slotIdx: i }); // t33
           }
         } else {
           toggleMenu(cellIdx, i, d);
@@ -203,6 +207,7 @@
           const slotEl = el('cell-slots' + (menuSlot.cellIdx > 0 ? '-' + menuSlot.cellIdx : ''));
           const sd = slotEl && slotEl.children[menuSlot.slotIdx];
           if (sd) sd.classList.add('building-new');
+          if (GM._tutEvent) GM._tutEvent({ type: 'build', cellIdx: menuSlot.cellIdx, slotIdx: menuSlot.slotIdx }); // t33
         }
         else toast(r.err);
         render();
@@ -339,14 +344,14 @@
     p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rc, 1);
-      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); }
+      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); if (GM._tutEvent) GM._tutEvent({ type: 'convert' }); }
       toast(r.ok ? '💱 ' + r.done : r.err);
       render();
     }));
     p.querySelectorAll('.conv-btn[data-rm]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rm, 1000);
-      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); }
+      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); if (GM._tutEvent) GM._tutEvent({ type: 'convert' }); }
       toast(r.ok ? '💱 ×' + r.done : r.err);
       render();
     }));
@@ -569,6 +574,8 @@
     // t16: id для reveal-панелей (после всех mount — data-key уже стоит)
     document.querySelectorAll('.panel[data-key]').forEach((p) => { if (!p.id) p.id = 'panel-' + p.dataset.key; });
     if (GM.reveal) GM.reveal.toast(toast); // t16: toast при показе панели
+    GM.toast = toast; // t33: hook для tutorial
+    if (GM.tutorial) GM.tutorial.start(); // t33: онбординг (только первый раз)
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();

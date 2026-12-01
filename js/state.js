@@ -20,6 +20,7 @@
       milestones: [false, false, false, false, false], // t28: +5% gold за каждое
       golden: 0,           // t29: секунды оставшиеся у золотого события (2x gold)
       soundMuted: false,   // t31: mute-статус звука
+      tutorialDone: false, // t33: онбординг (3 шага, первый раз)
       trees: [],           // t08: купленные узлы дерева (id)
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
@@ -62,6 +63,7 @@
       state.milestones = Array.isArray(data.milestones) && data.milestones.length === 5 ? data.milestones : [false, false, false, false, false]; // t28
       state.golden = Number.isFinite(data.golden) ? data.golden : 0; // t29
       state.soundMuted = !!data.soundMuted; // t31
+      state.tutorialDone = (data.tutorialDone === undefined) ? true : (data.tutorialDone === true); // t33: старые saves (поле отсутствовало) — true
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {
