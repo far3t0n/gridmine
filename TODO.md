@@ -8,7 +8,7 @@
 - [x] [t03-resources.md](done/t03-resources.md) — 5 ресурсов, панель
 
 ## Приоритет 1 (механики)
-- [ ] [t04-adjacency.md](tasks/t04-adjacency.md) — соседство: бонусы за пары
+- [x] [t04-adjacency.md](done/t04-adjacency.md) — соседство: бонусы за пары
 - [ ] [t05-automation.md](tasks/t05-automation.md) — 4 уровня автоматизации
 - [ ] [t06-conversion.md](tasks/t06-conversion.md) — Smithy + Market, инструменты
 - [ ] [t07-cells.md](tasks/t07-cells.md) — 2-10 клеток, бонусы, дебафф
