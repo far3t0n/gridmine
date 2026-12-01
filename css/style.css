@@ -276,3 +276,8 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 /* t27: клетка с уникальным бонусом */
 .cell-dot.has-bonus { border-style: double; border-width: 3px; }
 .cell-dot.captured.has-bonus { border-color: var(--neon-gold); box-shadow: 0 0 12px rgba(255, 209, 102, .5); }
+/* t28: milestones */
+.mile-list { display: flex; flex-direction: column; gap: 4px; }
+.mile-row { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.04); font-size: 12px; opacity: .55; }
+.mile-row.done { opacity: 1; background: rgba(0,245,212,.08); box-shadow: 0 0 8px rgba(0,245,212,.35); }
+.mile-info { margin-top: 6px; font-size: 11px; opacity: .7; }

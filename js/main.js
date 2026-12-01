@@ -34,6 +34,7 @@
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
     renderAuto();
     renderPrestige();
+    renderMilestones();
     renderTrees();
     renderCells();
     renderConversion();
@@ -395,6 +396,28 @@
     });
   }
 
+  // ===== t28: milestones =====
+  let lastMile = -1;
+  function mountMilestonesPanel() {
+    const p = makePanel('Milestones');
+    p.dataset.key = 'milestones';
+    p.classList.add('collapsed');
+    p.querySelector('.panel-body').innerHTML = '<div class="mile-list" id="mile-list"></div><div class="mile-info" id="mile-info"></div>';
+  }
+
+  function renderMilestones() {
+    if (!GM.prestige) return;
+    const s = GM.state;
+    if (!Array.isArray(s.milestones)) s.milestones = GM.prestige.MILESTONES.map(() => false);
+    const list = el('mile-list');
+    if (list && list.children.length !== s.milestones.length) {
+      list.innerHTML = s.milestones.map((done, i) =>
+        '<div class="mile-row' + (done ? ' done' : '') + '">' + (done ? '✅' : '⬜') + ' ' + fmt(GM.prestige.MILESTONES[i]) + ' 🪙</div>').join('');
+    }
+    const info = el('mile-info');
+    if (info) info.textContent = s.milestones.filter(Boolean).length + '/' + s.milestones.length + ' · gold ×' + GM.prestige.milestoneMult().toFixed(2);
+  }
+
   function renderPrestige() {
     if (!GM.prestige) return;
     const s = GM.state;
@@ -473,7 +496,14 @@
       if (r.id === 'gold') { s.gold += v * dt; earned += v * dt; }
       else s.resources[r.id] += v * dt;
     }
-    if (GM.prestige) GM.prestige.addEarned(earned);
+    if (GM.prestige) {
+      GM.prestige.addEarned(earned);
+      const unlocked = GM.prestige.checkMilestones(); // t28
+      if (unlocked.length) {
+        lastMile = unlocked[unlocked.length - 1];
+        toast('🏆 Milestone: ' + fmt(GM.prestige.MILESTONES[lastMile]) + ' 🪙 (+5% gold)');
+      }
+    }
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
       if (made > 0) toast('🔧 +1 инструмент');
@@ -500,6 +530,7 @@
     mountAutoPanel();
     mountConversionPanel();
     mountPrestigePanel();
+    mountMilestonesPanel();
     mountSoundBtn();
     // t16: id для reveal-панелей (после всех mount — data-key уже стоит)
     document.querySelectorAll('.panel[data-key]').forEach((p) => { if (!p.id) p.id = 'panel-' + p.dataset.key; });

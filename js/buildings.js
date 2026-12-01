@@ -101,7 +101,7 @@
     const cm = GM.cellMult ? GM.cellMult() * GM.scaleDebuff() : 1;
     const indM = GM.trees ? GM.trees.industryMult() : 1;
     const indF = GM.trees ? GM.trees.industryFlat() : 0;
-    const pm = GM.prestige ? GM.prestige.crystalMult() : 1; // t11: кристаллы +10% rate
+    const pm = (GM.prestige ? GM.prestige.crystalMult() : 1) * (GM.prestige ? GM.prestige.milestoneMult() : 1); // t11: кристаллы +10% rate, t28: milestones +5% gold
     const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM * pm;
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {

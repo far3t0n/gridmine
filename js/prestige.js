@@ -20,6 +20,29 @@
     return 1 + 0.1 * (s.crystals || 0);
   }
 
+  // t28: milestones — достижения по золоту за всё время, +5% gold каждое
+  const MILESTONES = [100, 1000, 10000, 100000, 1000000]; // totalGold пороги
+
+  function milestoneMult() {
+    const s = GM.state;
+    const done = (s.milestones || []).filter(Boolean).length;
+    return 1 + 0.05 * done;
+  }
+
+  // Проход по порогам: вернуть список новых индексов (вызывается из tick)
+  function checkMilestones() {
+    const s = GM.state;
+    if (!Array.isArray(s.milestones)) s.milestones = MILESTONES.map(() => false);
+    const unlocked = [];
+    MILESTONES.forEach((t, i) => {
+      if (!s.milestones[i] && (s.totalGold || 0) >= t) {
+        s.milestones[i] = true;
+        unlocked.push(i);
+      }
+    });
+    return unlocked;
+  }
+
   // Prestige: +кристаллы, сброс прогресса. Остаётся: кристаллы, деревья.
   function prestige() {
     const gain = calculateCrystals();
@@ -48,6 +71,9 @@
 
   GM.prestige = {
     PER_CRYSTAL,
+    MILESTONES,
+    checkMilestones,
+    milestoneMult,
     calculateCrystals,
     crystalMult,
     prestige,
