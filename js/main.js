@@ -51,10 +51,12 @@
     if (!a) return;
     const lvl = a.info();
     const nx = a.next();
-    el('auto-level').textContent = lvl.id + ' · ' + lvl.name;
+    el('auto-level').textContent = lvl.name;
+    const badge = el('auto-badge');
+    if (badge) badge.textContent = 'L' + lvl.id + ' ×' + lvl.rateMult;
     const btn = el('auto-upgrade');
     if (nx) {
-      btn.textContent = '→ ' + nx.name + ' (' + fmt(nx.cost) + '🪙)';
+      btn.textContent = 'L' + nx.id + ' ×' + nx.rateMult + ' (' + fmt(nx.cost) + '🪙)';
       btn.disabled = GM.state.gold < nx.cost;
     } else {
       btn.textContent = 'максимум';
@@ -66,7 +68,7 @@
     const p = makePanel('Автоматизация');
     p.dataset.key = 'auto';
     p.classList.add('collapsed'); // t16: collapsed по умолчанию
-    p.querySelector('.panel-body').innerHTML = '<div class="auto-row"><span class="auto-level" id="auto-level"></span><button class="auto-btn" id="auto-upgrade"></button></div>';
+    p.querySelector('.panel-body').innerHTML = '<div class="auto-row"><span class="auto-badge" id="auto-badge"></span><span class="auto-level" id="auto-level"></span><button class="auto-btn" id="auto-upgrade"></button></div>';
     el('auto-upgrade').addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.automation.upgrade();
