@@ -9,6 +9,12 @@
     return GM.trees ? GM.trees.offlineCap() : MAX_OFFLINE;
   }
 
+  // t17: капы с разбивкой: gold — полный cap (8ч), ресурсы — min(1ч, cap)
+  function capSplit() {
+    const total = cap();
+    return { gold: total, res: Math.min(3600, total) };
+  }
+
   // Вычислить offline-накоп за dt секунд по текущим rate.
   // Возвращает {seconds, gains: {resId: amount, gold: ...}}
   function computeGains(dt) {
@@ -16,10 +22,15 @@
     const rates = GM.rates();
     const rc = GM.trees ? GM.trees.rateCap() : null;
     const gains = {};
+    // t17: gold — dt полный, ресурсы — dtRes (кап 1ч)
+    const cs = capSplit();
+    const dtGold = Math.min(dt, cs.gold);
+    const dtRes = Math.min(dt, cs.res);
     for (const r of GM.RESOURCES) {
       let v = rates[r.id];
       if (rc && v > rc.cap) v = rc.cap * rc.soft;
-      const g = v * dt;
+      const d = (r.id === 'gold') ? dtGold : dtRes;
+      const g = v * d;
       if (g > 0) {
         if (r.id === 'gold') {
           s.gold += g;
@@ -130,7 +141,7 @@
   }
 
   GM.offline = {
-    cap, computeGains, applyOffline, exportSave, importSave, MAX_OFFLINE,
+    cap, capSplit, computeGains, applyOffline, exportSave, importSave, MAX_OFFLINE,
     setToast: (fn) => { _toast = fn; },
     mountSavePanel,
     applyOfflineUI: function () {
@@ -139,4 +150,4 @@
       return r;
     },
   };
-})();
+})()
