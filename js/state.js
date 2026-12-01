@@ -105,7 +105,7 @@
     let rate = 0;
     for (const cell of state.cells) {
       for (const slot of cell.slots) {
-        if (slot && slot.type === 'gold_mine') rate += 1.2;
+        if (slot && slot.type === 'gold_mine') rate += 1.5; /* t40 */
       }
     }
     return rate;

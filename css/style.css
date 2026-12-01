@@ -391,7 +391,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 
 /* ===== t36: achievements ===== */
 .ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.ach-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1px solid #2a2a3a; border-radius: 8px; opacity: 0.45; }
+.ach-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; min-height: 44px; /* t40: tap target */ border: 1px solid #2a2a3a; border-radius: 8px; opacity: 0.45; }
 .ach-item.active { opacity: 1; border-color: #0ff; box-shadow: 0 0 10px rgba(0, 255, 255, 0.35); background: rgba(0, 255, 255, 0.06); }
 .ach-icon { font-size: 20px; }
 .ach-name { font-size: 10px; font-weight: 600; color: #cfd8ff; text-align: center; }
@@ -442,7 +442,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 }
 .boss-panel { border-color: #f44; }
 .boss-panel.hidden { display: none; }
-.boss-btn { display: block; width: 100%; font-size: 13px; padding: 10px 14px; border-radius: 8px; border: 1px solid #f66; background: rgba(255,60,60,.1); color: #fdd; cursor: pointer; margin-bottom: 6px; }
+.boss-btn { display: block; width: 100%; font-size: 13px; padding: 10px 14px; min-height: 44px; /* t40: tap target */ border-radius: 8px; border: 1px solid #f66; background: rgba(255,60,60,.1); color: #fdd; cursor: pointer; margin-bottom: 6px; }
 .boss-btn:hover:not(:disabled) { background: rgba(255,60,60,.25); box-shadow: 0 0 10px rgba(255,60,60,.5); }
 .boss-btn:disabled { opacity: .4; cursor: default; border-color: #554; color: #887; background: none; }
 .boss-btn.boss-fight { border-color: #fa0; background: rgba(255,160,0,.1); color: #fd9; }

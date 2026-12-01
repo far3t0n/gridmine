@@ -9,7 +9,7 @@
     { id: 'lumber_mill',name: 'Lumber Mill', icon: '🪓', resource: 'wood',   rate: 0.5, cost: 10  },
     { id: 'mine',       name: 'Mine',        icon: '⚒', resource: 'iron',   rate: 1,   cost: 50  },
     { id: 'coal_mine',  name: 'Coal Mine',   icon: '🔥', resource: 'coal',   rate: 1,   cost: 100  },
-    { id: 'gold_mine',  name: 'Gold Mine',   icon: '🪙', resource: 'gold',   rate: 1.2, cost: 50  },
+    { id: 'gold_mine',  name: 'Gold Mine',   icon: '🪙', resource: 'gold',   rate: 1.5, cost: 50  /* t40: 1.2->1.5 */  },
     { id: 'smithy',     name: 'Smithy',      icon: '🏭', resource: null,     rate: 0,   cost: 100 },
     { id: 'market',     name: 'Market',      icon: '🏪', resource: null,     rate: 0,   cost: 100 },
     // t09: Factory — открывается узлом «Заводы» (+1/с всех ресурсов)
