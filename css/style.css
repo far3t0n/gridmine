@@ -537,7 +537,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .research-icon { font-size: 18px; }
 .research-name { font-weight: 600; font-size: 12px; color: #e0e0ff; }
 .research-desc { font-size: 10px; color: #888; }
-.research-btn { background: linear-gradient(135deg, #14332a, #1e5f4a); color: #cfe; border: 1px solid #0fc; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; min-height: 34px; }
+.research-btn { background: linear-gradient(135deg, #14332a, #1e5f4a); color: #cfe; border: 1px solid #0fc; border-radius: 8px; padding: 10px 12px; font-size: 12px; cursor: pointer; min-height: 44px; }
 .research-btn:active { transform: scale(0.97); }
 .research-btn:disabled { opacity: 0.4; cursor: default; border-color: #554; color: #887; background: none; }
 .research-info { margin-top: 8px; font-size: 12px; color: #0fc; text-align: center; }
@@ -550,7 +550,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .crystal-row.maxed { opacity: .5; }
 .cshop-name { flex: 0 0 auto; color: #cdf; }
 .cshop-desc { flex: 1; color: #89a; font-size: 12px; }
-.cshop-btn { min-height: 34px; padding: 0 12px; color: #a7f; border-color: rgba(170, 119, 255, .5); box-shadow: 0 0 8px rgba(170, 119, 255, .25); }
+.cshop-btn { min-height: 44px; padding: 4px 12px; color: #a7f; border-color: rgba(170, 119, 255, .5); box-shadow: 0 0 8px rgba(170, 119, 255, .25); }
 .cshop-btn:disabled { opacity: .4; box-shadow: none; cursor: default; }
 .ascend-btn { width: 100%; min-height: 44px; margin-top: 10px; font-size: 15px; color: #fd0; border-color: rgba(255, 221, 0, .6); box-shadow: 0 0 14px rgba(255, 221, 0, .3); animation: neonpulse 1.5s infinite; }
 .crystal-warn { font-size: 11px; color: #678; margin-top: 8px; }
@@ -560,8 +560,10 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .wx-badge { position: fixed; top: 8px; left: 8px; z-index: 70; font-size: 12px; padding: 4px 10px; border: 1px solid rgba(0, 255, 200, .35); border-radius: 10px; background: rgba(10, 12, 24, .85); color: #cde; box-shadow: 0 0 8px rgba(0, 255, 200, .2); }
 .wx-panel { border-color: rgba(120, 180, 255, .4); }
 .wx-info { font-size: 12px; color: #9cf; text-align: center; }
+body { transition: filter 2s ease; }
+/* t50: weather filter — только filter/opacity (без layout), плавная смена 2s */
 body.wx-night { filter: hue-rotate(25deg) brightness(0.92); }
 body.wx-rain { filter: brightness(0.98) saturate(1.05); }
 body.wx-frost { filter: brightness(1.02) hue-rotate(-20deg); }
 body.wx-heat { filter: brightness(1.05) saturate(1.1); }
-body { transition: filter 2s; }
+.wx-badge, .wx-info { pointer-events: none; }

@@ -17,7 +17,7 @@
   };
   const MODE_IDS = Object.keys(MODES);
 
-  function randRange(a, b) { return a + Math.random() * (b - a); }
+  function randRange(a, b, rand) { return a + (rand ? rand : Math.random)() * (b - a); }
 
   // state: s.weather = {mode, modeUntil, nightUntil, startedAt}
   function state(s) {
@@ -37,11 +37,12 @@
   }
 
   // Смена погоды: random mode (может совпасть с текущим), 5-15 min
-  function rollWeather(s) {
+  function rollWeather(s, rand) {
     const w = state(s);
-    s = s || GM.state;
-    w.mode = MODE_IDS[Math.floor(rnd() * MODE_IDS.length)];
-    w.modeUntil = Date.now() + randRange(WX_MIN, WX_MAX) * 1000;
+    var r;
+    if (rand && typeof rand === 'function') { r = rand; } else { r = function() { return Math.random(); }; }
+    w.mode = MODE_IDS[Math.floor(r() * MODE_IDS.length)];
+    w.modeUntil = Date.now() + randRange(WX_MIN, WX_MAX, r) * 1000;
     return w.mode;
   }
 
@@ -56,7 +57,7 @@
       w.nightUntil = now + DAY_LENGTH * 1000 + DAY_LENGTH * 1000; // день до следующей ночи
     }
     // погода: timer истёк → новая
-    if (w.modeUntil <= now) rollWeather(s);
+    if (w.modeUntil <= now) rollWeather(s, rand);
     return isNight(s);
   }
 
