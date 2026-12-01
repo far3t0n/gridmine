@@ -90,11 +90,11 @@
         d.title = 'Хаб';
       } else {
         const t = bonused[i];
-        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '') + (i === 1 && slot && slot.type === 'quarry' ? ' first-build fa-target' : '');
+        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '');
         const b = slot ? GM.buildingById[slot.type] : null;
         d.textContent = b ? b.icon : '·';
         let title = b ? b.name + ' ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';
-        if (i === 1 && slot && slot.type === 'quarry') title += ' · твоя первая постройка — тапай: +1 камень';
+        if (i === 2 && slot && slot.type === 'gold_mine') title += ' · твоя первая добыча — тапай: +1 золото';
         if (t) title += (t.convRate ? ' · бонус: +50% конверсия' : ' · бонус: +' + Math.round((t.rate - 1) * 100) + '%');
         d.title = title;
         d.addEventListener('click', (e) => {

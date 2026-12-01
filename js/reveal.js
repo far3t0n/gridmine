@@ -60,12 +60,23 @@
   // First action: пока нет зданий (кроме стартового) — подсвечиваем слот 1
   // и показываем баннер «Построй здание»
   function firstAction() {
-    if (typeof document === 'undefined') return;
-    const done = buildingCount() > 1; // старт: Quarry в слоте 1 уже стоит
-    const slots = document.getElementById('cell-slots');
-    if (slots) {
-      const slot1 = slots.children[1];
-      if (slot1) slot1.classList.toggle('fa-target', !done);
+    if (typeof document === 'undefined') return false;
+    // t19: старт = Quarry (слот 1) + Gold Mine (слот 2). First action — тапать по Gold Mine.
+    const goldMine = (function () {
+      for (const c of GM.state.cells) {
+        for (let i = 0; i < c.slots.length; i++) {
+          const sl = c.slots[i];
+          if (sl && sl.type === 'gold_mine') return { slotIdx: i };
+        }
+      }
+      return null;
+    })();
+    const done = !goldMine;
+    const grid = document.getElementById('cell-slots');
+    if (grid && goldMine) {
+      for (const ch of grid.children) ch.classList.remove('fa-target');
+      const el2 = grid.children[goldMine.slotIdx];
+      if (el2) el2.classList.add('fa-target');
     }
     let b = document.getElementById('first-banner');
     if (!done) {
@@ -73,12 +84,13 @@
         b = document.createElement('div');
         b.id = 'first-banner';
         b.className = 'first-banner';
-        b.textContent = '⬢ Построй здание — тапни по слоту 1';
+        b.textContent = '🪙 Тапай по Gold Mine — золото капает само';
         (document.querySelector('.layout-left') || document.body).appendChild(b);
       }
     } else if (b) {
       b.remove();
     }
+    return done;
   }
 
   GM.reveal = { PANELS, BY_ID, buildingCount, apply, firstAction, toast: (fn) => { _toastFn = fn; } };
