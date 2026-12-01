@@ -625,3 +625,35 @@ body.wx-heat { filter: brightness(1.05) saturate(1.1); }
 .elite-status { font-size: 11px; color: #f80; white-space: nowrap; min-width: 48px; text-align: right; }
 .elite-info { margin-top: 8px; font-size: 12px; color: #fd0; text-align: center; }
 .elite-badge, .elite-info { pointer-events: none; }
+
+/* ===== t56: ruins ===== */
+.ru-badge {
+  display: none;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid #f44;
+  color: #f88;
+  background: rgba(255, 68, 68, 0.12);
+  font-size: 12px;
+  animation: mut-pulse .7s ease-in-out infinite;
+}
+.ru-badge.show { display: inline-block; }
+.ru-panel { border-color: #f55; }
+.ru-panel h2 { color: #f77; }
+.ru-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.ru-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 85, 85, 0.4);
+  border-radius: 10px;
+  background: rgba(255, 68, 68, 0.08);
+  cursor: pointer;
+}
+.ru-item:active { background: rgba(255, 68, 68, 0.2); }
+.ru-name { font-size: 13px; color: #fbb; }
+.ru-timer { font-size: 13px; color: #f88; font-variant-numeric: tabular-nums; }
+.ru-info { font-size: 13px; color: #fb9; text-align: center; padding: 4px 0; }

@@ -119,6 +119,11 @@
         d.addEventListener('click', (e) => {
         e.stopPropagation();
         if (slot) {
+          if (GM.ruins && GM.ruins.isRuined(GM.state, cellIdx, i)) { // t56: tap on ruins = -5s
+            const r56t = GM.ruins.tap(GM.state, cellIdx, i);
+            if (r56t.ok) { toast(r56t.cleared ? "💥 Ruins cleared! +" + r56t.reward + "🪙" : "💥 -" + GM.ruins.TAP_BONUS + "s (" + r56t.left + "s left)"); if (GM.sound) GM.sound.click(); render(); }
+            return;
+          }
           const g = GM.automation.clickBuilding(cellIdx, i);
           if (g > 0) {
             toast('+' + g + ' ' + GM.buildingById[slot.type].resource);
@@ -820,6 +825,15 @@
         if (GM.sound) GM.sound.golden();
         if (GM.particles) GM.particles.burst(window.innerWidth / 2, 80);
       }
+    if (GM.ruins) { // t56: ruins
+      const r56 = GM.ruins.tick(dt, GM.state);
+      if (r56.spawned) {
+        toast("💥 Ruins! " + GM.ruins.buildingName(GM.state, r56.spawned.cellIdx, r56.spawned.slotIdx) + " — tap: -5s");
+        if (GM.sound) GM.sound.golden();
+        if (GM.particles) GM.particles.burst(window.innerWidth / 2, 80);
+      }
+      if (r56.cleared) { render(); }
+    }
     }
     if (GM.quests) {
       const done = GM.quests.tick();
@@ -871,6 +885,7 @@
     if (GM.merge) GM.merge.mount(); // t52: слияние
     if (GM.taxes) GM.taxes.mount(); // t53: налоги
     if (GM.elite) GM.elite.mount(); // t54: элитные квесты
+    if (GM.ruins) GM.ruins.mount(); // t56: ruins
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

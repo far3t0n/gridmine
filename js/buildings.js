@@ -116,6 +116,7 @@
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
         if (!slot) return;
+        if (GM.ruins && GM.ruins.isRuined(GM.state, ci, si)) return; // t56: ruins rate x0
         const b = byId[slot.type];
         if (b && b.rate) {
           const t = adjacencyBonus(ci, si);

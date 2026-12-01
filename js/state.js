@@ -45,6 +45,7 @@
       taxLast: Date.now(),      // t53: timestamp последнего налога (сдвигается на 24h)
       taxPaid: 0,                // t53: всего уплачено
       elite: { done: {}, activeId: null, activeUntil: 0, failUntil: 0 }, // t54: элитные квесты
+      ruins: { list: [], cdUntil: 0, cleared: 0 }, // t56: ruins
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -115,6 +116,9 @@
            activeUntil: Number.isFinite(data.elite.activeUntil) ? data.elite.activeUntil : 0,
            failUntil: Number.isFinite(data.elite.failUntil) ? data.elite.failUntil : 0 }
         : { done: {}, activeId: null, activeUntil: 0, failUntil: 0 }; // t54: migration
+      state.ruins = (data.ruins && typeof data.ruins === 'object' && Array.isArray(data.ruins.list))
+        ? { list: data.ruins.list.filter((e) => e && Number.isFinite(e.cellIdx) && Number.isFinite(e.slotIdx) && Number.isFinite(e.until)), cdUntil: Number.isFinite(data.ruins.cdUntil) ? data.ruins.cdUntil : 0, cleared: Number.isFinite(data.ruins.cleared) ? data.ruins.cleared : 0 }
+        : { list: [], cdUntil: 0, cleared: 0 }; // t56: migration
       if (state.taxLast === 0) state.taxLast = Date.now(); // t53: первый налог через 24h
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
