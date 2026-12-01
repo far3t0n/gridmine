@@ -14,6 +14,7 @@
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
     renderAuto();
+    renderTrees();
     renderCells();
     renderConversion();
     for (const r of GM.RESOURCES) {
@@ -139,6 +140,45 @@
   }
 
   
+
+  // ===== t08: дерево Добыча =====
+  function mountTreesPanel() {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    let rows = '';
+    for (const n of GM.trees.TREE_MINING) {
+      rows += '<div class="tree-node" id="tree-' + n.id + '">' +
+        '<span class="tn-name">' + n.name + '</span>' +
+        '<span class="tn-desc">' + n.desc + '</span>' +
+        '<button class="conv-btn tree-btn" id="treebuy-' + n.id + '"></button></div>';
+    }
+    p.innerHTML = '<h2>Добыча</h2><div class="tree-list">' + rows + '</div>';
+    const first = document.querySelector('.panel');
+    document.body.insertBefore(p, first);
+    for (const n of GM.trees.TREE_MINING) {
+      document.getElementById('treebuy-' + n.id).addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = GM.trees.buyNode(n.id);
+        toast(r.ok ? '⛏ ' + n.name : r.err);
+        render();
+      });
+    }
+  }
+
+  function renderTrees() {
+    if (!GM.trees) return;
+    const s = GM.state;
+    for (const n of GM.trees.TREE_MINING) {
+      const owned = GM.trees.treeOwned(n.id);
+      const nodeEl = document.getElementById('tree-' + n.id);
+      const btn = document.getElementById('treebuy-' + n.id);
+      if (!nodeEl) return;
+      nodeEl.className = 'tree-node' + (owned ? ' owned' : '');
+      const prevOk = n.id === 'm1' || GM.trees.treeOwned(GM.trees.TREE_MINING[GM.trees.TREE_MINING.findIndex((t) => t.id === n.id) - 1].id);
+      btn.disabled = owned || !prevOk || s.gold < n.cost;
+      btn.textContent = owned ? '✓' : fmt(n.cost) + ' 🪙';
+    }
+  }
 
   function mountCellsPanel() {
     const p = document.createElement('div');
@@ -278,6 +318,7 @@
   function init() {
     GM.load();
     GM.mountResPanel();
+    mountTreesPanel();
     mountCellsPanel();
     mountAutoPanel();
     mountConversionPanel();

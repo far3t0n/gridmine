@@ -119,3 +119,20 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .cell-dot.hub { border-color: var(--neon-gold); color: var(--neon-gold); box-shadow: 0 0 8px rgba(255, 209, 102, .35); }
 .cells-info { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
 .cells-buy { width: 100%; }
+
+/* t08: дерево Добыча */
+.tree-list { display: flex; flex-direction: column; gap: 6px; }
+.tree-node {
+  display: flex; align-items: center; gap: 8px;
+  background: #0d1420; border: 1px solid #1e2a3a; border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; position: relative;
+}
+.tree-node + .tree-node::before {
+  content: ''; position: absolute; left: 18px; top: -7px; width: 2px; height: 7px;
+  background: #1e2a3a;
+}
+.tree-node.owned { border-color: var(--neon); box-shadow: 0 0 8px rgba(0, 245, 212, .3); }
+.tn-name { font-weight: 700; color: #e8f4ff; white-space: nowrap; }
+.tn-desc { flex: 1; font-size: 11px; color: var(--muted); }
+.tree-btn { min-width: 60px; text-align: center; }
+.tree-node.owned .tree-btn { border-color: var(--neon); color: var(--neon); }

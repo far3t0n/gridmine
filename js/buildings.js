@@ -83,7 +83,8 @@
         if (b && b.rate) {
           const t = adjacencyBonus(ci, si);
           const mult = (t && t.res && t.res === b.resource) ? t.rate : 1;
-          r[b.resource] += b.rate * mult * am;
+          const tm = GM.trees ? GM.trees.treeMult()[b.resource] : 1;
+          r[b.resource] += b.rate * mult * am * tm;
         }
       });
     });

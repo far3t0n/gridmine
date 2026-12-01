@@ -7,6 +7,7 @@ require('/home/u/gridmine/js/resources.js');
 require('/home/u/gridmine/js/adjacency.js');
 require('/home/u/gridmine/js/conversion.js');
 require('/home/u/gridmine/js/cells.js');
+require('/home/u/gridmine/js/trees.js');
 const GM = window.GM;
 const A = GM.automation;
 let s = GM.state;
@@ -173,3 +174,39 @@ C7.ensureCells();
 ok('ensureCells fresh 1', GM.cellCount() === 1);
 
 
+
+// ===== T08: дерево Добыча =====
+const T = GM.trees;
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+GM.build(0, 1, 'quarry'); GM.build(0, 2, 'mine'); GM.build(0, 4, 'coal_mine'); GM.build(0, 5, 'gold_mine');
+GM.automation.upgrade(); // L2
+ok('tree base rates: stone=1', Math.abs(GM.rates().stone - 1) < 1e-9);
+ok('next m1', T.nextNode() && T.nextNode().id === 'm1');
+ok('buy m2 before m1 fail', !T.buyNode('m2').ok);
+const t1 = T.buyNode('m1');
+ok('buy m1 ok (500)', t1.ok && s.gold === 99290);
+ok('tree m1 owned', T.treeOwned('m1'));
+ok('m1 stone 1.25', Math.abs(GM.rates().stone - 1.25) < 1e-9);
+ok('m1 gold 0.625', Math.abs(GM.rates().gold - 0.625) < 1e-9);
+ok('buy m1 again fail', !T.buyNode('m1').ok);
+const t2 = T.buyNode('m2');
+ok('buy m2 ok (2000)', t2.ok && T.treeOwned('m2'));
+ok('m2 iron 1.25*1.5=1.875', Math.abs(GM.rates().iron - 1.875) < 1e-9);
+ok('m2 stone unchanged 1.25', Math.abs(GM.rates().stone - 1.25) < 1e-9);
+const t3 = T.buyNode('m3');
+ok('buy m3 ok', t3.ok && T.treeOwned('m3'));
+ok('m3 stone 1.25*2=2.5', Math.abs(GM.rates().stone - 2.5) < 1e-9);
+ok('m3 iron 1.875*2=3.75', Math.abs(GM.rates().iron - 3.75) < 1e-9);
+const t4 = T.buyNode('m4');
+ok('buy m4 ok', t4.ok);
+ok('m4 gold 1.25*1.5=1.875', Math.abs(GM.rates().gold - 1.875) < 1e-9);
+const t5 = T.buyNode('m5');
+ok('buy m5 ok', t5.ok);
+ok('m5 stone 2.5*2=5', Math.abs(GM.rates().stone - 5) < 1e-9);
+ok('next null after all', T.nextNode() === null);
+// no gold
+GM.state = GM.freshState(); s = GM.state; s.gold = 100;
+ok('buy m1 no gold', !T.buyNode('m1').ok);
+// save/load trees
+s.trees = ['m1', 'm2'];
+ok('treeMult m1+m2 iron 1.5*1.25=1.875', Math.abs(T.treeMult().iron - 1.875) < 1e-9);
