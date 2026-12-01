@@ -33,6 +33,8 @@
       syndicate: 0,            // t42: ранг в синдикате (0-3)
       cbUntil: 0,              // t43: timestamp конца active контрабанды
       cbCdUntil: 0,            // t43: cooldown контрабанды
+      craft: { steelUntil: 0, ingotUntil: 0, crates: 0, ingots: 0 }, // t44: крафт-бафы
+      crateDiscount: false,    // t44: -20% следующей клетки (one-shot)
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -86,6 +88,8 @@
       state.syndicate = Number.isFinite(data.syndicate) ? Math.min(3, Math.max(0, Math.floor(data.syndicate))) : 0; // t42: migration
       state.cbUntil = Number.isFinite(data.cbUntil) ? data.cbUntil : 0; // t43: migration
       state.cbCdUntil = Number.isFinite(data.cbCdUntil) ? data.cbCdUntil : 0; // t43: migration
+      state.craft = (data.craft && typeof data.craft === 'object') ? Object.assign({ steelUntil: 0, ingotUntil: 0, crates: 0, ingots: 0 }, data.craft) : { steelUntil: 0, ingotUntil: 0, crates: 0, ingots: 0 }; // t44: migration
+      state.crateDiscount = !!data.crateDiscount; // t44: migration
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

@@ -103,7 +103,8 @@
     const indF = GM.trees ? GM.trees.industryFlat() : 0;
     const pm = (GM.prestige ? GM.prestige.crystalMult() : 1) * (GM.prestige ? GM.prestige.milestoneMult() : 1); // t11: кристаллы +10% rate, t28: milestones +5% gold
     const sm = GM.shop ? GM.shop.speedMult() : 1; // t37: shop speed
-    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM * pm * sm;
+    const cm2 = GM.crafting ? GM.crafting.rateMult() : 1; // t44: steel ×2
+    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM * pm * sm * cm2;
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
         if (!slot) return;

@@ -619,7 +619,7 @@
         if (GM.particles) GM.particles.burst(window.innerWidth / 2, 80); // t32: burst
       }
     }
-    const gm = GM.prestige ? GM.prestige.goldenMult() : 1;
+    const gm = (GM.prestige ? GM.prestige.goldenMult() : 1) * (GM.crafting ? GM.crafting.goldMult() : 1); // t44: ingot +10% gold
     for (const r of GM.RESOURCES) {
       let v = rates[r.id];
       if (r.id === 'gold') v *= gm; // t29: 2x gold
@@ -677,6 +677,7 @@
         }
       }
     }
+    if (GM.crafting) GM.crafting.tick(dt); // t44: сброс бафов
     if (GM.quests) {
       const done = GM.quests.tick();
       if (done.length) {
@@ -719,6 +720,7 @@
     if (GM.boss) GM.boss.mount(); // t39: boss event
     if (GM.syndicate) GM.syndicate.mount(); // t42: syndicate
     if (GM.contraband) GM.contraband.mount(); // t43: контрабанда
+    if (GM.crafting) GM.crafting.mount(); // t44: крафт
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

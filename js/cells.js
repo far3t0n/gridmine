@@ -84,7 +84,7 @@
   function cellCost() {
     const d = nextCell();
     if (!d) return null;
-    const cm = GM.trees ? GM.trees.cellCostMult() : 1;
+    const cm = (GM.trees ? GM.trees.cellCostMult() : 1) * (GM.crafting ? GM.crafting.cellCostMult() : 1); // t44: crate -20%
     return Math.ceil(d.cost * cm);
   }
 
