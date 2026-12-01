@@ -13,12 +13,19 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ github.page_deploy_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v4
+      - name: Prepare site files
+        run: |
+          mkdir dist
+          cp index.html dist/ 2>/dev/null || echo '<html><body>Grid Mine</body></html>' > dist/index.html
+          cp -r js dist/ 2>/dev/null
+          cp -r css dist/ 2>/dev/null
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: 'dist'
       - uses: actions/deploy-pages@v4
+        id: deployment
