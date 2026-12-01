@@ -75,7 +75,7 @@
     return null;
   }
 
-  // rates: {stone, wood, iron, coal, gold} — соседство (t04), автоматизация (t05), клетки (t07)
+  // rates: {stone, wood, iron, coal, gold} — соседство (t04), автоматизация (t05/t22: rate всегда, L1×1 L2×2 L3×5 L4×10), клетки (t07)
   function rates() {
     const r = { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 };
     const cm = GM.cellMult ? GM.cellMult() * GM.scaleDebuff() : 1;

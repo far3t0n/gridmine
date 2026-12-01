@@ -1,15 +1,16 @@
 // automation.js — 4 уровня автоматизации (t05)
-// L1: клик = +1, rate 0 · L2: rate 1× + клик · L3: rate 5×, нет клика · L4: + конверсия (t06)
+// t22: rate — всегда (idle с L1). Automation = множитель: L1 ×1 + клик · L2 ×2 + клик · L3 ×5 · L4 ×10 + конверсия (t06)
 (function () {
   'use strict';
 
   const GM = (window.GM = window.GM || {});
 
+  // t22: rate — всегда, automation = множитель (L1 ×1, L2 ×2, L3 ×5, L4 ×10)
   const LEVELS = [
-    { id: 1, name: 'Ручной',   rateMult: 0, click: 1, cost: 0 },
-    { id: 2, name: 'Полу-авто', rateMult: 1, click: 1, cost: 100 },
+    { id: 1, name: 'Ручной',   rateMult: 1, click: 1, cost: 0 },
+    { id: 2, name: 'Полу-авто', rateMult: 2, click: 1, cost: 100 },
     { id: 3, name: 'Авто',     rateMult: 5, click: 0, cost: 500 },
-    { id: 4, name: 'Оптимизация', rateMult: 5, click: 0, cost: 2000 },
+    { id: 4, name: 'Оптимизация', rateMult: 10, click: 0, cost: 2000 },
   ];
 
   function level() {
