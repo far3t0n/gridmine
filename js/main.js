@@ -14,6 +14,7 @@
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
     renderAuto();
+    renderPrestige();
     renderTrees();
     renderCells();
     renderConversion();
@@ -298,6 +299,41 @@
     }
   }
 
+  // ===== t11: prestige =====
+  function mountPrestigePanel() {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    p.innerHTML = '<h2>Prestige</h2>' +
+      '<div class="prestige-info" id="prestige-info"></div>' +
+      '<button class="prestige-btn" id="prestige-btn"></button>' +
+      '<div class="prestige-warn" id="prestige-warn">Сброс: золото, ресурсы, здания, клетки. Остаётся: кристаллы, деревья.</div>';
+    document.body.insertBefore(p, el('cell-slots').closest('.panel'));
+    el('prestige-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const gain = GM.prestige.calculateCrystals();
+      if (gain < 1) { toast('нужно 1M золота за всё время'); return; }
+      if (!confirm('Prestige: +' + gain + ' кристалл(ов)? Сбросим здания, ресурсы, клетки?')) return;
+      const r = GM.prestige.prestige();
+      if (r.ok) toast('💎 +' + r.gain + ' кристалл(ов), всего ' + r.total);
+      else toast(r.err);
+      closeMenu();
+      render();
+    });
+  }
+
+  function renderPrestige() {
+    if (!GM.prestige) return;
+    const s = GM.state;
+    const gain = GM.prestige.calculateCrystals();
+    const mult = GM.prestige.crystalMult();
+    el('prestige-info').textContent = '💎 ' + (s.crystals || 0) + ' · rate ×' + mult.toFixed(1) +
+      ' · ' + fmt(s.totalGold) + '/1M золота за всё время' +
+      (gain >= 1 ? ' · +' + gain + ' кристалл(ов) доступно' : '');
+    const btn = el('prestige-btn');
+    btn.textContent = gain >= 1 ? '💎 Prestige (+' + gain + ')' : 'Prestige (нужно 1M)';
+    btn.disabled = gain < 1;
+  }
+
   function toast(msg) {
     let t = el('toast');
     if (!t) {
@@ -321,12 +357,14 @@
     const rates = GM.rates();
     // t10 f3: Логистика — мягкий cap: rate > cap → ×1.5 (base 100/с)
     const rc = GM.trees ? GM.trees.rateCap() : null;
+    let earned = 0;
     for (const r of GM.RESOURCES) {
       let v = rates[r.id];
       if (rc && v > rc.cap) v = rc.cap * rc.soft;
-      if (r.id === 'gold') s.gold += v * dt;
+      if (r.id === 'gold') { s.gold += v * dt; earned += v * dt; }
       else s.resources[r.id] += v * dt;
     }
+    if (GM.prestige) GM.prestige.addEarned(earned);
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
       if (made > 0) toast('🔧 +1 инструмент');
@@ -342,6 +380,7 @@
     mountCellsPanel();
     mountAutoPanel();
     mountConversionPanel();
+    mountPrestigePanel();
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();

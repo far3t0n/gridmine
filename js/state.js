@@ -15,6 +15,8 @@
       toolsOwned: 0,     // t06: купленные уровни инструментов
       smithyProgress: 0, // t06: 0..1
       marketAutoProgress: 0, // t09: 0..1 (i5)
+      crystals: 0,        // t11: кристаллы prestige
+      totalGold: 0,       // t11: золото за всё время (для кристаллов)
       trees: [],           // t08: купленные узлы дерева (id)
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
@@ -52,6 +54,8 @@
       state.smithyProgress = data.smithyProgress || 0;
       state.marketAutoProgress = data.marketAutoProgress || 0;
       state.trees = Array.isArray(data.trees) ? data.trees : [];
+      state.crystals = data.crystals || 0;
+      state.totalGold = data.totalGold || 0;
       if (GM.ensureCells) GM.ensureCells();
       return state;
     } catch (e) {

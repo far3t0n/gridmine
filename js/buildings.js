@@ -81,7 +81,8 @@
     const cm = GM.cellMult ? GM.cellMult() * GM.scaleDebuff() : 1;
     const indM = GM.trees ? GM.trees.industryMult() : 1;
     const indF = GM.trees ? GM.trees.industryFlat() : 0;
-    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM;
+    const pm = GM.prestige ? GM.prestige.crystalMult() : 1; // t11: кристаллы +10% rate
+    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM * pm;
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
         if (!slot) return;
@@ -94,7 +95,7 @@
         }
         // t09: Factory — +1/с всех ресурсов
         if (slot.type === 'factory') {
-          for (const k of ['stone','wood','iron','coal','gold']) r[k] += 1 * (GM.automation ? GM.automation.rateMult() : 1) * cm * indM;
+          for (const k of ['stone','wood','iron','coal','gold']) r[k] += 1 * (GM.automation ? GM.automation.rateMult() : 1) * cm * indM * pm;
         }
       });
     });

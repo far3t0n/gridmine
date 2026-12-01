@@ -136,3 +136,13 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .tn-desc { flex: 1; font-size: 11px; color: var(--muted); }
 .tree-btn { min-width: 60px; text-align: center; }
 .tree-node.owned .tree-btn { border-color: var(--neon); color: var(--neon); }
+
+/* t11: prestige */
+.prestige-info { font-size: 13px; color: #c9a6ff; margin-bottom: 8px; }
+.prestige-btn {
+  width: 100%; background: #151022; color: #c9a6ff; border: 1px solid #c9a6ff;
+  border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 0 10px rgba(201, 166, 255, .4);
+}
+.prestige-btn:disabled { opacity: .4; box-shadow: none; cursor: default; }
+.prestige-warn { font-size: 10px; color: var(--muted); margin-top: 8px; line-height: 1.4; }

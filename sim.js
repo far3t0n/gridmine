@@ -8,6 +8,7 @@ require('/home/u/gridmine/js/adjacency.js');
 require('/home/u/gridmine/js/conversion.js');
 require('/home/u/gridmine/js/cells.js');
 require('/home/u/gridmine/js/trees.js');
+require('/home/u/gridmine/js/prestige.js');
 const GM = window.GM;
 const A = GM.automation;
 let s = GM.state;
@@ -342,3 +343,84 @@ T10.buyNode('f1'); T10.buyNode('f2'); T10.buyNode('f3'); T10.buyNode('f4'); T10.
 ok('infra 5 nodes owned', GM.state.trees.length === 5);
 ok('infra gold spent 42500', Math.abs(s.gold - (100000 - 42500)) < 1e-9);
 ok('nextNode infra = null after all', T10.nextNode('infra') === null);
+
+// ===== T11: prestige =====
+console.log('--- t11: prestige ---');
+const P = GM.prestige;
+// fresh: 0 кристаллов
+GM.state = GM.freshState(); s = GM.state;
+ok('t11: start crystals=0', (s.crystals || 0) === 0);
+ok('t11: crystalMult=1', Math.abs(P.crystalMult() - 1) < 1e-9);
+ok('t11: 0 gold -> 0 crystals', P.calculateCrystals() === 0);
+ok('t11: prestige <1M fail', !P.prestige().ok);
+
+// totalGold 1M -> 1 кристалл
+s.totalGold = 1e6;
+ok('t11: 1M -> 1 crystal', P.calculateCrystals() === 1);
+s.totalGold = 4e6;
+ok('t11: 4M -> 2 crystals', P.calculateCrystals() === 2);
+s.totalGold = 2.5e6;
+ok('t11: 2.5M -> 1 crystal (floor sqrt)', P.calculateCrystals() === 1);
+
+// addEarned
+GM.state = GM.freshState(); s = GM.state;
+P.addEarned(100.5); P.addEarned(99.5);
+ok('t11: addEarned sums', Math.abs(s.totalGold - 200) < 1e-9);
+P.addEarned(0); P.addEarned(-5);
+ok('t11: addEarned ignores 0/neg', Math.abs(s.totalGold - 200) < 1e-9);
+
+// rate × crystalMult
+GM.state = GM.freshState(); s = GM.state; s.gold = 1000;
+GM.build(0, 1, 'quarry');
+GM.automation.upgrade(); // L2
+ok('t11: base stone=1', Math.abs(GM.rates().stone - 1) < 1e-9);
+s.crystals = 1;
+ok('t11: 1 crystal stone=1.1', Math.abs(GM.rates().stone - 1.1) < 1e-9);
+s.crystals = 10;
+ok('t11: 10 crystals stone=2', Math.abs(GM.rates().stone - 2) < 1e-9);
+
+// factory тоже × pm
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+GM.automation.upgrade();
+GM.trees.buyNode('i1'); GM.trees.buyNode('i2'); GM.trees.buyNode('i3');
+GM.build(0, 1, 'factory');
+const fBase = GM.rates().stone;
+s.crystals = 5;
+ok('t11: factory x pm', Math.abs(GM.rates().stone - fBase * 1.5) < 1e-9);
+
+// prestige: reset + кристаллы
+GM.state = GM.freshState(); s = GM.state; s.gold = 5000;
+s.resources.stone = 999; s.resources.iron = 50;
+s.cells = [{ slots: new Array(10).fill(null) }, { slots: new Array(10).fill(null) }];
+s.captured = 3; s.automation = 4; s.tools = 3; s.toolsOwned = 2;
+s.smithyProgress = 0.5; s.marketAutoProgress = 0.7;
+s.trees = ['m1'];
+s.totalGold = 4e6;
+const pr = P.prestige();
+ok('t11: prestige ok +2', pr.ok && pr.gain === 2 && pr.total === 2);
+ok('t11: crystals=2', s.crystals === 2);
+ok('t11: gold reset', s.gold === 0);
+ok('t11: resources reset', s.resources.stone === 0 && s.resources.iron === 0);
+ok('t11: cells reset', s.cells.length === 1 && s.captured === 1);
+ok('t11: automation reset L1', s.automation === 1);
+ok('t11: tools reset', s.tools === 0 && s.toolsOwned === 0);
+ok('t11: progress reset', s.smithyProgress === 0 && s.marketAutoProgress === 0);
+ok('t11: trees survive', s.trees.length === 1 && s.trees[0] === 'm1');
+ok('t11: totalGold survives', Math.abs(s.totalGold - 4e6) < 1e-9);
+ok('t11: rate x1.2 after', Math.abs(P.crystalMult() - 1.2) < 1e-9);
+
+// second prestige: +1 (sqrt(4M)=2, total 3)
+s.totalGold = 9e6;
+const pr2 = P.prestige();
+ok('t11: second prestige +3', pr2.ok && pr2.gain === 3 && pr2.total === 5);
+ok('t11: crystals=5', s.crystals === 5);
+
+// save/load roundtrip (node без localStorage — эмулируем сериализацией)
+GM.state = GM.freshState(); s = GM.state;
+s.crystals = 7; s.totalGold = 49e6; s.trees = ['m1','i2'];
+const serialized = JSON.stringify(GM.state);
+GM.state = GM.freshState();
+Object.assign(GM.state, JSON.parse(serialized));
+ok('t11: save/load crystals', GM.state.crystals === 7);
+ok('t11: save/load totalGold', Math.abs(GM.state.totalGold - 49e6) < 1e-9);
+ok('t11: save/load trees', GM.state.trees.length === 2);
