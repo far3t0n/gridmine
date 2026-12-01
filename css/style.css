@@ -376,3 +376,15 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   box-shadow: 0 0 18px rgba(0, 229, 255, .6);
   transform: translateY(-1px);
 }
+
+/* t35: final polish — overflow/contrast (mobile 375px) */
+.panel-body { overflow-wrap: anywhere; }
+.res-item, .slot, .tree-btn, .conv-btn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot { white-space: normal; }
+.ver-badge { pointer-events: none; }
+@media (max-width: 375px) {
+  .panel h2 { font-size: 12px; letter-spacing: 1px; }
+  .res-item { min-width: 0; }
+  .slot-menu { max-width: calc(100vw - 16px); }
+  .hero-gold { font-size: 34px; }
+}
