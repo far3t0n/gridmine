@@ -1,0 +1,7 @@
+# Non-code files in public repo
+PLAN.md
+TODO.md
+tasks/
+done/
+sim.js
+smoke.js
