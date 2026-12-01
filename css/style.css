@@ -151,3 +151,30 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .save-info { color: var(--dim); font-size: 12px; margin: 4px 0 8px; }
 .save-row { display: flex; gap: 8px; }
 .save-row .conv-btn { flex: 1; }
+
+/* t13: mobile 375px */
+@media (max-width: 375px) {
+  body { padding: 8px; }
+  .hero { padding: 10px 0 6px; }
+  .hero-gold { font-size: 36px; }
+  .hero-rate { font-size: 16px; }
+  .cell { gap: 4px; }
+  .slot { min-height: 40px; font-size: 16px; border-radius: 6px; }
+  .res-grid { gap: 4px; }
+  .res-item { font-size: 12px; }
+  .res-item .ri-icon { font-size: 14px; }
+  .panel { padding: 10px; }
+  .slot-menu { width: 240px; }
+  .slot-menu-item { padding: 12px 8px; min-height: 44px; }
+  .conv-btn { min-height: 44px; min-width: 44px; }
+  .auto-btn { min-height: 44px; }
+  .tree-btn { min-height: 44px; }
+  .prestige-btn { min-height: 48px; }
+  .cells-buy { min-height: 48px; }
+  .sound-btn {
+    position: fixed; top: 8px; right: 8px; z-index: 70;
+    background: #131c2a; color: var(--neon); border: 1px solid var(--neon-dim);
+    border-radius: 8px; min-width: 44px; min-height: 44px; font-size: 18px; cursor: pointer;
+  }
+  .sound-btn.off { color: var(--muted); }
+}

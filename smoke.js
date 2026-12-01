@@ -24,6 +24,8 @@ try {
     'mining node m1': out.includes('tree-m1'),
     'prestige panel': out.includes('prestige-info'),
     'prestige btn': out.includes('id="prestige-btn"'),
+    'sound btn': out.includes('id="sound-btn"'),
+    'sound script': out.includes('js/sound.js'),
   };
   console.log('items:', items, JSON.stringify(checks));
   const pass = Object.values(checks).every(Boolean);

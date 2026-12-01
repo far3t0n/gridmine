@@ -80,7 +80,7 @@
         e.stopPropagation();
         if (slot) {
           const g = GM.automation.clickBuilding(cellIdx, i);
-          if (g > 0) toast('+' + g + ' ' + GM.buildingById[slot.type].resource);
+          if (g > 0) { toast('+' + g + ' ' + GM.buildingById[slot.type].resource); if (GM.sound) GM.sound.click(); }
         } else {
           toggleMenu(cellIdx, i, d);
         }
@@ -123,7 +123,7 @@
       row.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = GM.build(menuSlot.cellIdx, menuSlot.slotIdx, b.id);
-        if (r.ok) closeMenu();
+        if (r.ok) { closeMenu(); if (GM.sound) GM.sound.build(); }
         else toast(r.err);
         render();
       });
@@ -255,12 +255,14 @@
     p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rc, 1);
+      if (r.ok && GM.sound) GM.sound.convert();
       toast(r.ok ? '💱 ' + r.done : r.err);
       render();
     }));
     p.querySelectorAll('.conv-btn[data-rm]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rm, 1000);
+      if (r.ok && GM.sound) GM.sound.convert();
       toast(r.ok ? '💱 ×' + r.done : r.err);
       render();
     }));
@@ -314,7 +316,7 @@
       if (gain < 1) { toast('нужно 1M золота за всё время'); return; }
       if (!confirm('Prestige: +' + gain + ' кристалл(ов)? Сбросим здания, ресурсы, клетки?')) return;
       const r = GM.prestige.prestige();
-      if (r.ok) toast('💎 +' + r.gain + ' кристалл(ов), всего ' + r.total);
+      if (r.ok) { if (GM.sound) GM.sound.prestige(); toast('💎 +' + r.gain + ' кристалл(ов), всего ' + r.total); }
       else toast(r.err);
       closeMenu();
       render();
@@ -332,6 +334,21 @@
     const btn = el('prestige-btn');
     btn.textContent = gain >= 1 ? '💎 Prestige (+' + gain + ')' : 'Prestige (нужно 1M)';
     btn.disabled = gain < 1;
+  }
+
+  function mountSoundBtn() {
+    const b = document.createElement('button');
+    b.id = 'sound-btn';
+    b.className = 'sound-btn';
+    b.textContent = GM.sound && GM.sound.isEnabled() ? '🔊' : '🔇';
+    b.title = 'Звук';
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const on = GM.sound.toggle();
+      b.textContent = on ? '🔊' : '🔇';
+      b.classList.toggle('off', !on);
+    });
+    document.body.appendChild(b);
   }
 
   function toast(msg) {
@@ -386,6 +403,7 @@
     mountAutoPanel();
     mountConversionPanel();
     mountPrestigePanel();
+    mountSoundBtn();
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();

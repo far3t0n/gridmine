@@ -10,6 +10,7 @@ require('/home/u/gridmine/js/cells.js');
 require('/home/u/gridmine/js/trees.js');
 require('/home/u/gridmine/js/prestige.js');
 require('/home/u/gridmine/js/offline.js');
+require('/home/u/gridmine/js/sound.js');
 const GM = window.GM;
 const A = GM.automation;
 let s = GM.state;
@@ -500,3 +501,12 @@ ok('t12: import quarry', GM.state.cells[0].slots[1] !== null);
 // import bad
 ok('t12: import bad json', !O.importSave('not json'));
 ok('t12: import bad obj', !O.importSave('{"foo":1}'));
+
+// ===== t13: sound =====
+ok('t13: sound object', GM.sound && typeof GM.sound.build === 'function');
+ok('t13: sound methods', typeof GM.sound.convert === 'function' && typeof GM.sound.prestige === 'function' && typeof GM.sound.click === 'function');
+ok('t13: sound enabled default', GM.sound.isEnabled() === true);
+ok('t13: sound toggle', GM.sound.toggle() === false && GM.sound.isEnabled() === false);
+ok('t13: sound toggle back', GM.sound.toggle() === true && GM.sound.isEnabled() === true);
+// blip calls should not throw (no AudioContext in node → ensure() returns false, no-op)
+ok('t13: blip no-throw (no ctx)', (function(){ try { GM.sound.build(); GM.sound.convert(); GM.sound.prestige(); GM.sound.click(); return true; } catch(e) { return false; } })());
