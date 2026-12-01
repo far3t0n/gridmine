@@ -215,3 +215,12 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   color: var(--neon); font-size: 14px; text-align: center;
   box-shadow: 0 0 10px rgba(0, 245, 212, .25);
 }
+
+/* Version badge */
+.ver-badge {
+  font-size: 10px;
+  color: #00f0ff;
+  text-align: center;
+  opacity: 0.5;
+  margin-top: 4px;
+}
