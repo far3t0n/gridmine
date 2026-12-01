@@ -668,6 +668,15 @@
         renderAchievements();
       }
     }
+    if (GM.contraband) { // t43: контрабанда
+      GM.contraband.tick(dt);
+      if (!GM.contraband.active() && !GM.boss.active()) {
+        if (GM.contraband.spawn()) {
+          toast('🚚 Контрабанда! Trade или Smuggle?');
+          if (GM.sound) GM.sound.golden();
+        }
+      }
+    }
     if (GM.quests) {
       const done = GM.quests.tick();
       if (done.length) {
@@ -709,6 +718,7 @@
     if (GM.daily) GM.daily.mount(); // t38: daily bonus
     if (GM.boss) GM.boss.mount(); // t39: boss event
     if (GM.syndicate) GM.syndicate.mount(); // t42: syndicate
+    if (GM.contraband) GM.contraband.mount(); // t43: контрабанда
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

@@ -31,6 +31,8 @@
       bossCdUntil: 0,          // t39: cooldown boss-спавна: ежедневный бонус
       quests: { done: {} },      // t41: квесты {id: ts}
       syndicate: 0,            // t42: ранг в синдикате (0-3)
+      cbUntil: 0,              // t43: timestamp конца active контрабанды
+      cbCdUntil: 0,            // t43: cooldown контрабанды
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -82,6 +84,8 @@
       state.bossCdUntil = Number.isFinite(data.bossCdUntil) ? data.bossCdUntil : 0; // t39
       state.quests = (data.quests && typeof data.quests === 'object' && typeof data.quests.done === 'object') ? data.quests : { done: {} }; // t41
       state.syndicate = Number.isFinite(data.syndicate) ? Math.min(3, Math.max(0, Math.floor(data.syndicate))) : 0; // t42: migration
+      state.cbUntil = Number.isFinite(data.cbUntil) ? data.cbUntil : 0; // t43: migration
+      state.cbCdUntil = Number.isFinite(data.cbCdUntil) ? data.cbCdUntil : 0; // t43: migration
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {
