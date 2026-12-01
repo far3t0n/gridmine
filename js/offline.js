@@ -81,12 +81,18 @@
     const el = (id) => document.getElementById(id);
     const p = document.createElement('div');
     p.className = 'panel';
-    p.innerHTML = '<h2>Сохранение</h2>' +
-      '<div class="save-info" id="save-info">auto-save 30с</div>' +
+    const h = document.createElement('h2');
+    h.textContent = 'Сохранение';
+    const body = document.createElement('div');
+    body.className = 'panel-body';
+    body.innerHTML = '<div class="save-info" id="save-info">auto-save 30с</div>' +
       '<div class="save-row"><button class="conv-btn" id="save-export">⬇ Export</button>' +
       '<button class="conv-btn" id="save-import">⬆ Import</button></div>';
-    const first = document.querySelector('.panel');
-    document.body.insertBefore(p, first);
+    h.addEventListener('click', () => p.classList.toggle('collapsed'));
+    p.appendChild(h);
+    p.appendChild(body);
+    const right = document.querySelector('.layout-right');
+    (right || document.body).appendChild(p);
     el('save-export').addEventListener('click', (e) => {
       e.stopPropagation();
       const txt = GM.offline.exportSave();

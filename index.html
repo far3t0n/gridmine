@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="layout">
+  <div class="layout-left">
   <div class="hero">
     <div class="hero-gold" id="hero-gold">0</div>
     <div class="hero-rate" id="hero-rate">0.0/s</div>
@@ -14,12 +16,18 @@
 
   <div class="panel">
     <h2>Клетка 1</h2>
-    <div class="cell" id="cell-slots"></div>
+    <div class="panel-body"><div class="cell" id="cell-slots"></div></div>
   </div>
+
+  </div>
+  <div class="layout-right">
 
   <div class="panel">
     <h2>Ресурсы</h2>
-    <div class="res-grid" id="res-panel"></div>
+    <div class="panel-body"><div class="res-grid" id="res-panel"></div></div>
+  </div>
+
+  </div>
   </div>
 
   <script src="js/state.js"></script>

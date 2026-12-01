@@ -6,6 +6,24 @@
   const el = (id) => document.getElementById(id);
   const fmt = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'K' : Math.floor(n).toString());
 
+
+  // ===== t15: collapse panels + layout-right =====
+  const RIGHT = () => document.querySelector('.layout-right');
+  function makePanel(title) {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    const h = document.createElement('h2');
+    h.textContent = title;
+    const body = document.createElement('div');
+    body.className = 'panel-body';
+    h.addEventListener('click', () => p.classList.toggle('collapsed'));
+    p.appendChild(h);
+    p.appendChild(body);
+    if (RIGHT()) RIGHT().appendChild(p);
+    else document.body.appendChild(p);
+    return p;
+  }
+
   let menuSlot = null; // {cellIdx, slotIdx} открытого меню
 
   function render() {
@@ -43,10 +61,8 @@
   }
 
   function mountAutoPanel() {
-    const p = document.createElement('div');
-    p.className = 'panel';
-    p.innerHTML = '<h2>Автоматизация</h2><div class="auto-row"><span class="auto-level" id="auto-level"></span><button class="auto-btn" id="auto-upgrade"></button></div>';
-    document.body.insertBefore(p, el('cell-slots').closest('.panel'));
+    const p = makePanel('Автоматизация');
+    p.querySelector('.panel-body').innerHTML = '<div class="auto-row"><span class="auto-level" id="auto-level"></span><button class="auto-btn" id="auto-upgrade"></button></div>';
     el('auto-upgrade').addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.automation.upgrade();
@@ -146,8 +162,7 @@
 
   // ===== t08: дерево Добыча =====
   function mountTreeList(arr, title, icon) {
-    const p = document.createElement('div');
-    p.className = 'panel';
+    const p = makePanel(title);
     let rows = '';
     for (const n of arr) {
       rows += '<div class="tree-node" id="tree-' + n.id + '">' +
@@ -155,9 +170,9 @@
         '<span class="tn-desc">' + n.desc + '</span>' +
         '<button class="conv-btn tree-btn" id="treebuy-' + n.id + '"></button></div>';
     }
-    p.innerHTML = '<h2>' + title + '</h2><div class="tree-list">' + rows + '</div>';
-    const first = document.querySelector('.panel');
-    document.body.insertBefore(p, first);
+    p.querySelector('.panel-body').innerHTML = '<div class="tree-list">' + rows + '</div>';
+    // t15: progressive reveal — панель скрыта до первого узла
+    if (!arr.some((n) => GM.trees.treeOwned(n.id))) p.classList.add('collapsed');
     for (const n of arr) {
       document.getElementById('treebuy-' + n.id).addEventListener('click', (e) => {
         e.stopPropagation();
@@ -197,12 +212,8 @@
   }
 
   function mountCellsPanel() {
-    const p = document.createElement('div');
-    p.className = 'panel';
-    p.innerHTML = '<h2>Клетки</h2><div class="cells-map" id="cells-map"></div><div class="cells-info" id="cells-info"></div><button class="auto-btn cells-buy" id="cells-buy"></button>';
-    // вставить после hero, до первой панели
-    const first = document.querySelector('.panel');
-    document.body.insertBefore(p, first);
+    const p = makePanel('Клетки');
+    p.querySelector('.panel-body').innerHTML = '<div class="cells-map" id="cells-map"></div><div class="cells-info" id="cells-info"></div><button class="auto-btn cells-buy" id="cells-buy"></button>';
     el('cells-buy').addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.buyCell();
@@ -242,17 +253,15 @@
   }
 
   function mountConversionPanel() {
-    const p = document.createElement('div');
-    p.className = 'panel';
+    const p = makePanel('Конверсия');
+    const body = p.querySelector('.panel-body');
     let rows = '';
     for (const r of GM.market.MARKET_RECIPES) {
       rows += '<div class="conv-row"><span class="conv-name">' + r.name + '</span><button class="conv-btn" data-rc="' + r.id + '">×1</button><button class="conv-btn" data-rm="' + r.id + '">max</button></div>';
     }
-    p.innerHTML = '<h2>Конверсия</h2>' +
-      '<div class="conv-sub" id="conv-smithy">Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (авто)</div>' +
+    body.innerHTML = '<div class="conv-sub" id="conv-smithy">Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (авто)</div>' +
       '<div id="conv-recipes">' + rows + '</div>' +
       '<div class="conv-tools"><span class="conv-tools-label" id="conv-tools"></span><button class="conv-btn tool-btn" id="conv-buytool"></button></div>';
-    document.body.insertBefore(p, el('res-panel').closest('.panel'));
     p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rc, 1);
@@ -304,13 +313,10 @@
 
   // ===== t11: prestige =====
   function mountPrestigePanel() {
-    const p = document.createElement('div');
-    p.className = 'panel';
-    p.innerHTML = '<h2>Prestige</h2>' +
-      '<div class="prestige-info" id="prestige-info"></div>' +
+    const p = makePanel('Prestige');
+    p.querySelector('.panel-body').innerHTML = '<div class="prestige-info" id="prestige-info"></div>' +
       '<button class="prestige-btn" id="prestige-btn"></button>' +
       '<div class="prestige-warn" id="prestige-warn">Сброс: золото, ресурсы, здания, клетки. Остаётся: кристаллы, деревья.</div>';
-    document.body.insertBefore(p, el('cell-slots').closest('.panel'));
     el('prestige-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       const gain = GM.prestige.calculateCrystals();
