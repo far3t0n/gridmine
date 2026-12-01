@@ -6,7 +6,9 @@
   const MAX_OFFLINE = 8 * 3600; // 8ч (f2 дерева: 8h, base 4h — таска твёрдо 8h)
 
   function cap() {
-    return GM.trees ? GM.trees.offlineCap() : MAX_OFFLINE;
+    // t48: crystal shop Deep Storage +4h
+    const bonus = GM.prestige ? GM.prestige.crystalMults().offlineBonus : 0;
+    return (GM.trees ? GM.trees.offlineCap() : MAX_OFFLINE) + bonus;
   }
 
   // t17: капы с разбивкой: gold — полный cap (8ч), ресурсы — min(1ч, cap)

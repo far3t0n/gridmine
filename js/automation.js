@@ -46,7 +46,9 @@
   // Upgrade: gold → уровень+1
   // t46: Automation II — стоимость -15%
   function costMult() {
-    return GM.research ? GM.research.mults(GM.state).autoCost : 1;
+    // t48: crystal shop Auto Discount -25%
+    const cs = GM.prestige ? GM.prestige.crystalMults().autoCost : 1;
+    return (GM.research ? GM.research.mults(GM.state).autoCost : 1) * cs;
   }
 
   function upgrade() {

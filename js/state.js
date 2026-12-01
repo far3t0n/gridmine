@@ -36,6 +36,8 @@
       craft: { steelUntil: 0, ingotUntil: 0, crates: 0, ingots: 0 }, // t44: крафт-бафы
       crateDiscount: false,    // t44: -20% следующей клетки (one-shot)
       research: { done: {} },    // t46: дерево науки {id: ts} (permanent)
+      crystalShop: {},          // t48: магазин кристаллов {id: lvl}
+      ascended: false,         // t48: ascension (permanent)
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -92,6 +94,8 @@
       state.craft = (data.craft && typeof data.craft === 'object') ? Object.assign({ steelUntil: 0, ingotUntil: 0, crates: 0, ingots: 0 }, data.craft) : { steelUntil: 0, ingotUntil: 0, crates: 0, ingots: 0 }; // t44: migration
       state.crateDiscount = !!data.crateDiscount; // t44: migration
       state.research = (data.research && typeof data.research === 'object' && typeof data.research.done === 'object') ? data.research : { done: {} }; // t46: migration
+      state.crystalShop = (data.crystalShop && typeof data.crystalShop === 'object') ? data.crystalShop : {}; // t48: migration
+      state.ascended = !!data.ascended; // t48: migration
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

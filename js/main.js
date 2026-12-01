@@ -38,7 +38,11 @@
     if (s.golden > 0) rateTxt += ' ⚡2x (' + Math.ceil(s.golden) + 's)';
     el('hero-rate').textContent = rateTxt;
     const hb = el('hero-badge');
-    if (hb) hb.classList.toggle('show', s.golden > 0);
+    if (hb) { // t48: 👑 ascended
+      if (s.ascended) { hb.textContent = '👑'; hb.classList.add('ascended'); }
+      else if (hb.classList.contains('ascended')) { hb.textContent = '⚡ 2x'; hb.classList.remove('ascended'); }
+      hb.classList.toggle('show', s.golden > 0 || !!s.ascended);
+    }
     renderAuto();
     renderPrestige();
     renderMilestones();
@@ -424,6 +428,67 @@
   }
 
   // ===== t11: prestige =====
+
+  // ===== t48: crystal shop + ascension =====
+  function mountCrystalPanel() {
+    const p = makePanel('Кристаллы');
+    p.dataset.key = 'crystal';
+    p.classList.add('collapsed');
+    p.id = 'panel-crystal';
+    p.querySelector('.panel-body').innerHTML =
+      '<div class="crystal-info" id="crystal-info"></div>' +
+      '<div class="crystal-list" id="crystal-list"></div>' +
+      '<button class="ascend-btn" id="ascend-btn" style="display:none"></button>' +
+      '<div class="crystal-warn" id="crystal-warn">Ascension: все здания L5, rate ×2, 👑 навсегда.</div>';
+    el('crystal-list').innerHTML = GM.prestige.CRYSTAL_SHOP.map((it) =>
+      '<div class="crystal-row" id="cshop-' + it.id + '">' +
+      '<span class="cshop-name">' + it.icon + ' ' + it.name + '</span>' +
+      '<span class="cshop-desc">' + it.desc + '</span>' +
+      '<button class="cshop-btn" id="cshop-btn-' + it.id + '"></button>' +
+      '</div>').join('');
+    GM.prestige.CRYSTAL_SHOP.forEach((it) => {
+      el('cshop-btn-' + it.id).addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = GM.prestige.buyCrystal(it.id);
+        if (r.ok) {
+          if (GM.sound) GM.sound.build();
+          toast(it.icon + ' ' + it.name + ' (' + r.lvl + '/' + it.max + ')');
+        } else if (GM.toast) GM.toast(r.err);
+        render();
+      });
+    });
+    el('ascend-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!confirm('Ascend: 100 кристаллов → все здания L5, rate ×2, 👑 навсегда? Кристаллы сгорят.')) return;
+      const r = GM.prestige.ascend();
+      if (r.ok) { toast('👑 ASCENDED!'); if (GM.sound) GM.sound.milestone(); }
+      else toast(r.err);
+      render();
+    });
+  }
+
+  function renderCrystalShop() {
+    if (!GM.prestige) return;
+    const s = GM.state;
+    const info = el('crystal-info');
+    const cgm = GM.prestige.crystalMults();
+    info.textContent = '💎 ' + (s.crystals || 0) + ' · gold ×' + cgm.gold.toFixed(1) + ' · +' + cgm.extraCells + ' кл. · offline +' + cgm.offlineBonus / 3600 + 'h' + (s.ascended ? ' · 👑 ASCENDED' : '');
+    GM.prestige.CRYSTAL_SHOP.forEach((it) => {
+      const row = el('cshop-' + it.id);
+      if (!row) return;
+      const lvl = GM.prestige.cshopLvl(it.id);
+      const btn = el('cshop-btn-' + it.id);
+      btn.textContent = lvl >= it.max ? 'MAX' : it.cost + ' 💎';
+      btn.disabled = (s.crystals || 0) < it.cost || lvl >= it.max;
+      row.classList.toggle('maxed', lvl >= it.max);
+    });
+    const ab = el('ascend-btn');
+    if (ab) {
+      ab.style.display = GM.prestige.canAscend() ? '' : 'none';
+      ab.textContent = '👑 ASCEND (100 💎)';
+    }
+  }
+
   function mountPrestigePanel() {
     const p = makePanel('Prestige');
     p.dataset.key = 'prestige';
@@ -477,6 +542,7 @@
     const btn = el('prestige-btn');
     btn.textContent = gain >= 1 ? '💎 Prestige (+' + gain + ')' : 'Prestige (нужно 1M)';
     btn.disabled = gain < 1;
+    renderCrystalShop(); // t48
   }
 
   // ===== t36: achievements =====
@@ -740,6 +806,7 @@
     mountAutoPanel();
     mountConversionPanel();
     mountPrestigePanel();
+    mountCrystalPanel(); // t48
     mountMilestonesPanel();
     mountAchievementsPanel(); // t36
     mountQuestsPanel(); // t41

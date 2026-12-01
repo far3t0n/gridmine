@@ -58,8 +58,9 @@
   // Множитель rate всех клеток: произведение бонусов захваченных
   function cellMult() {
     let m = 1;
+    const n = cellCount();
     for (const d of CELL_DEFS) {
-      if (d.idx < cellCount()) m *= d.bonus;
+      if (d.idx < n) m *= d.bonus; // t48: synthetic cells 11-15 без бонуса
     }
     return m;
   }
@@ -77,7 +78,12 @@
   }
 
   function nextCell() {
-    return CELL_DEFS.find((d) => d.idx === cellCount()) || null;
+    // t48: crystal shop Extra Cell — max +5 сверх 10
+    const extra = GM.prestige ? GM.prestige.crystalMults().extraCells : 0;
+    const max = 10 + (extra >= 1 ? 5 : 0); // t48: Extra Cell разовый → +5 клеток
+    const idx = cellCount();
+    if (idx >= max) return null;
+    return CELL_DEFS.find((d) => d.idx === idx) || { idx: idx, cost: 400000, bonus: 1.0 };
   }
 
   // t10 f5: Империя — цена клеток ×0.5
@@ -92,6 +98,13 @@
     const s = GM.state;
     const d = nextCell();
     if (!d) return { ok: false, err: 'максимум клеток' };
+    if (d.idx >= 10) { // t48: синтетическая клетка (crystal shop)
+      if (s.gold < d.cost) return { ok: false, err: 'мало золота: нужно ' + d.cost };
+      s.gold -= d.cost;
+      s.captured += 1;
+      while (s.cells.length < s.captured) s.cells.push({ slots: new Array(10).fill(null) });
+      return { ok: true, idx: d.idx, bonus: d.bonus, cellBonus: null };
+    }
     const cost = cellCost();
     if (s.gold < cost) return { ok: false, err: 'мало золота: нужно ' + cost };
     s.gold -= cost;

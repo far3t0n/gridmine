@@ -51,7 +51,8 @@
 
   // luck: +1% шанс golden event за уровень (base 1%)
   function goldenChance() {
-    return 0.01 + 0.01 * lvl('luck');
+    const cLucky = GM.prestige ? GM.prestige.crystalMults().lucky : 0; // t48
+    return 0.01 + 0.01 * lvl('luck') + cLucky;
   }
 
   // autoclick: +gold/s (1 за уровень, max 1)

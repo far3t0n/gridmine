@@ -1,6 +1,7 @@
 // prestige.js — prestige: кристаллы (t11)
 // 1M золота → 1 кристалл: crystals = floor(sqrt(totalGold / 1e6))
 // Каждый кристалл: +10% rate. Reset: gold, ресурсы, здания, клетки. Остаётся: кристаллы, деревья.
+// t48: Crystal Shop (5 трат) + Ascension (100 кристаллов)
 (function () {
   'use strict';
 
@@ -95,8 +96,71 @@
     s.totalGold = (s.totalGold || 0) + amount;
   }
 
+
+  // t48: Crystal Shop — 5 трат кристаллов
+  const CRYSTAL_SHOP = [
+    { id: 'gold10',    name: 'Gold Veins',   icon: '🪙', desc: '+10% gold rate',          cost: 2,  max: 10 },
+    { id: 'cell',      name: 'Extra Cell',   icon: '🗺', desc: '+1 клетка (max +5)',       cost: 2,  max: 5 },
+    { id: 'auto',      name: 'Auto Discount',icon: '⚙️', desc: 'Automation -25% cost',     cost: 5,  max: 1 },
+    { id: 'offline',   name: 'Deep Storage', icon: '📦', desc: 'Offline cap +4h (8→12h)',  cost: 5,  max: 1 },
+    { id: 'lucky',     name: 'Lucky Star',   icon: '🍀', desc: '+2% golden event chance',  cost: 10, max: 5 },
+  ];
+
+  const cshopById = {};
+  for (const it of CRYSTAL_SHOP) cshopById[it.id] = it;
+
+  function cshopLvl(id) {
+    const s = GM.state;
+    if (!s.crystalShop || typeof s.crystalShop !== 'object') s.crystalShop = {};
+    return s.crystalShop[id] || 0;
+  }
+
+  function buyCrystal(id) {
+    const s = GM.state;
+    const it = cshopById[id];
+    if (!it) return { ok: false, err: 'нет' };
+    if (cshopLvl(id) >= it.max) return { ok: false, err: 'макс' };
+    if ((s.crystals || 0) < it.cost) return { ok: false, err: 'мало кристаллов' };
+    s.crystals -= it.cost;
+    cshopLvl(id);
+    s.crystalShop[id] = cshopLvl(id) + 1;
+    return { ok: true, lvl: s.crystalShop[id] };
+  }
+
+  function crystalMults() {
+    return {
+      gold: 1 + 0.10 * cshopLvl('gold10'),
+      extraCells: cshopLvl('cell'),
+      autoCost: 1 - 0.25 * cshopLvl('auto'),
+      offlineBonus: 4 * 3600 * cshopLvl('offline'),
+      lucky: 0.02 * cshopLvl('lucky'),
+    };
+  }
+
+  const ASCEND_COST = 100;
+  function canAscend() {
+    const s = GM.state;
+    return !s.ascended && (s.crystals || 0) >= ASCEND_COST;
+  }
+  function ascend() {
+    const s = GM.state;
+    if (s.ascended) return { ok: false, err: 'уже ascended' };
+    if ((s.crystals || 0) < ASCEND_COST) return { ok: false, err: 'нужно 100 кристаллов' };
+    s.crystals = 0;
+    s.ascended = true;
+    GM.state.cells.forEach((cell) => cell.slots.forEach((slot) => { if (slot) slot.level = GM.MAX_LEVEL; }));
+    return { ok: true };
+  }
+
   GM.prestige = {
     PER_CRYSTAL,
+    CRYSTAL_SHOP,
+    ASCEND_COST,
+    cshopLvl,
+    buyCrystal,
+    crystalMults,
+    canAscend,
+    ascend,
     MILESTONES,
     checkMilestones,
     GOLDEN_DURATION,

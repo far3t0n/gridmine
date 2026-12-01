@@ -104,6 +104,7 @@
     const pm = (GM.prestige ? GM.prestige.crystalMult() : 1) * (GM.prestige ? GM.prestige.milestoneMult() : 1); // t11: кристаллы +10% rate, t28: milestones +5% gold
     const sm = GM.shop ? GM.shop.speedMult() : 1; // t37: shop speed
     const cm2 = GM.crafting ? GM.crafting.rateMult() : 1; // t44: steel ×2
+    const cgm = GM.prestige ? GM.prestige.crystalMults().gold : 1; // t48: gold veins
     const rm = GM.research ? GM.research.mults(GM.state) : { stone: 1, wood: 1, iron: 1, coal: 1, gold: 1 }; // t46: наука
     const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM * pm * sm * cm2;
     GM.state.cells.forEach((cell, ci) => {
@@ -117,7 +118,7 @@
           const rsm = rm[b.resource] || 1; // t46: research +%
           // t27: уникальный бонус клетки — множитель на её ресурсы
           const cbm = GM.cellResMult ? GM.cellResMult(b.resource) : 1;
-          r[b.resource] += b.rate * (slot.level || 1) * mult * am * tm * cbm * rsm;
+          r[b.resource] += b.rate * (slot.level || 1) * mult * am * tm * cbm * rsm * (b.resource === 'gold' ? cgm : 1); // t48: gold veins
         }
         // t09: Factory — +1/с всех ресурсов
         if (slot.type === 'factory') {
