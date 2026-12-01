@@ -42,6 +42,7 @@
     renderAuto();
     renderPrestige();
     renderMilestones();
+    renderShop(); // t37
     renderTrees();
     renderCells();
     renderConversion();
@@ -478,6 +479,46 @@
     if (info) info.textContent = GM.achievements.count() + '/' + GM.achievements.list.length;
   }
 
+
+  // ===== t37: shop =====
+  function mountShopPanel() {
+    if (!GM.shop) return;
+    const p = makePanel('Shop');
+    p.dataset.key = 'shop';
+    const body = p.querySelector('.panel-body');
+    body.innerHTML = '<div class="shop-grid" id="shop-grid"></div>';
+    for (const it of GM.shop.ITEMS) {
+      const d = document.createElement('div');
+      d.id = 'shop-' + it.id;
+      d.className = 'shop-item';
+      d.innerHTML = '<span class="shop-icon">' + it.icon + '</span><span class="shop-name">' + it.name + '</span><span class="shop-desc">' + it.desc + '</span><span class="shop-lvl"></span><button class="shop-buy"></button>';
+      body.appendChild(d);
+      d.querySelector('.shop-buy').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = GM.shop.buy(it.id);
+        if (r.ok) {
+          if (GM.sound) GM.sound.build();
+          toast('🛒 ' + it.name + ' L' + r.lvl);
+          renderShop();
+        }
+      });
+    }
+  }
+
+  function renderShop() {
+    if (!GM.shop) return;
+    for (const it of GM.shop.ITEMS) {
+      const d = document.getElementById('shop-' + it.id);
+      if (!d) continue;
+      const l = GM.shop.lvl(it.id);
+      d.classList.toggle('max', l >= it.max);
+      d.querySelector('.shop-lvl').textContent = 'L' + l + (it.max ? '/' + it.max : '');
+      const btn = d.querySelector('.shop-buy');
+      if (l >= it.max) { btn.textContent = 'макс'; btn.disabled = true; }
+      else { const c = GM.shop.cost(it.id); btn.textContent = GM.state.gold >= c ? c + '🪙' : c + '🪙'; btn.disabled = GM.state.gold < c; }
+    }
+  }
+
   function mountSoundBtn() {
     const b = document.createElement('button');
     b.id = 'sound-btn';
@@ -538,6 +579,7 @@
     const rates = GM.rates();
     // t10 f3: Логистика — мягкий cap: rate > cap → ×1.5 (base 100/с)
     const rc = GM.trees ? GM.trees.rateCap() : null;
+    const smult = GM.shop ? GM.shop.storageMult() : 1; // t37: storage cap
     let earned = 0;
     // t29: golden event — chance 1%/tick, 2x gold на 60s
     if (GM.prestige) {
@@ -552,8 +594,8 @@
     for (const r of GM.RESOURCES) {
       let v = rates[r.id];
       if (r.id === 'gold') v *= gm; // t29: 2x gold
-      if (rc && v > rc.cap) v = rc.cap * rc.soft;
-      if (r.id === 'gold') { s.gold += v * dt; earned += v * dt; }
+      if (rc && v > rc.cap * smult) v = rc.cap * smult * rc.soft; // t37: storage
+      if (r.id === 'gold') { if (GM.shop) v += GM.shop.autoclickRate() * gm; s.gold += v * dt; earned += v * dt; } // t37: autoclick
       else {
         s.resources[r.id] += v * dt;
         if (GM.achievements) { if (!s.totals) s.totals = { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }; s.totals[r.id] = (s.totals[r.id] || 0) + v * dt; } // t36
@@ -613,6 +655,7 @@
     mountPrestigePanel();
     mountMilestonesPanel();
     mountAchievementsPanel(); // t36
+    mountShopPanel(); // t37
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

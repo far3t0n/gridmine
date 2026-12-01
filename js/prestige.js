@@ -55,7 +55,8 @@
       return false;
     }
     const roll = (typeof rand === 'function' ? rand : Math.random)();
-    if (roll < GOLDEN_CHANCE) {
+    const ch = GM.shop ? GM.shop.goldenChance() : GOLDEN_CHANCE; // t37: luck
+    if (roll < ch) {
       s.golden = GOLDEN_DURATION;
       return true;
     }

@@ -25,6 +25,7 @@
       achievements: {},     // t36: достижения {id: ts}
       totals: { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }, // t36: накоплено за всё время
       prestiges: 0,         // t36: сколько раз prestige
+      shop: {},             // t37: магазин {id: lvl}
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -70,6 +71,7 @@
       state.achievements = (data.achievements && typeof data.achievements === 'object') ? data.achievements : {}; // t36
       state.totals = Object.assign({ stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }, data.totals); // t36
       state.prestiges = Number.isFinite(data.prestiges) ? data.prestiges : 0; // t36
+      state.shop = (data.shop && typeof data.shop === "object") ? data.shop : {}; // t37
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {
