@@ -281,3 +281,22 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .mile-row { padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.04); font-size: 12px; opacity: .55; }
 .mile-row.done { opacity: 1; background: rgba(0,245,212,.08); box-shadow: 0 0 8px rgba(0,245,212,.35); }
 .mile-info { margin-top: 6px; font-size: 11px; opacity: .7; }
+
+// t29: golden event badge
+.hero-badge {
+  display: none;
+  margin-top: 4px;
+  padding: 2px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1200;
+  background: linear-gradient(90deg, #ffd700, #ffb700);
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(255, 215, 0, .8);
+  animation: golden-pulse 1s ease-in-out infinite;
+}
+.hero-badge.show { display: inline-block; }
+@keyframes golden-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(255,215,0,.6); }
+  50% { transform: scale(1.06); box-shadow: 0 0 18px rgba(255,215,0,.95); }
+}

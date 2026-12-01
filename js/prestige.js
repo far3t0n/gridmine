@@ -43,6 +43,29 @@
     return unlocked;
   }
 
+
+  // t29: golden event — 2x gold на 60s, chance 1% за тик
+  const GOLDEN_DURATION = 60;
+  const GOLDEN_CHANCE = 0.01;
+
+  function goldenTick(dt, rand) {
+    const s = GM.state;
+    if (s.golden > 0) {
+      s.golden = Math.max(0, s.golden - dt);
+      return false;
+    }
+    const roll = (typeof rand === 'function' ? rand : Math.random)();
+    if (roll < GOLDEN_CHANCE) {
+      s.golden = GOLDEN_DURATION;
+      return true;
+    }
+    return false;
+  }
+
+  function goldenMult() {
+    return (GM.state.golden || 0) > 0 ? 2 : 1;
+  }
+
   // Prestige: +кристаллы, сброс прогресса. Остаётся: кристаллы, деревья.
   function prestige() {
     const gain = calculateCrystals();
@@ -73,6 +96,10 @@
     PER_CRYSTAL,
     MILESTONES,
     checkMilestones,
+    GOLDEN_DURATION,
+    GOLDEN_CHANCE,
+    goldenTick,
+    goldenMult,
     milestoneMult,
     calculateCrystals,
     crystalMult,

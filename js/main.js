@@ -31,7 +31,12 @@
     const rates = GM.rates();
     if (GM.reveal) GM.reveal.apply();
     el('hero-gold').textContent = fmt(s.gold);
-    el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
+    // t29: golden badge
+    let rateTxt = rates.gold.toFixed(1) + '/s';
+    if (s.golden > 0) rateTxt += ' ⚡2x (' + Math.ceil(s.golden) + 's)';
+    el('hero-rate').textContent = rateTxt;
+    const hb = el('hero-badge');
+    if (hb) hb.classList.toggle('show', s.golden > 0);
     renderAuto();
     renderPrestige();
     renderMilestones();
@@ -490,8 +495,15 @@
     // t10 f3: Логистика — мягкий cap: rate > cap → ×1.5 (base 100/с)
     const rc = GM.trees ? GM.trees.rateCap() : null;
     let earned = 0;
+    // t29: golden event — chance 1%/tick, 2x gold на 60s
+    if (GM.prestige) {
+      const triggered = GM.prestige.goldenTick(dt);
+      if (triggered) toast('⚡ Золотое событие: 2x gold 60s!');
+    }
+    const gm = GM.prestige ? GM.prestige.goldenMult() : 1;
     for (const r of GM.RESOURCES) {
       let v = rates[r.id];
+      if (r.id === 'gold') v *= gm; // t29: 2x gold
       if (rc && v > rc.cap) v = rc.cap * rc.soft;
       if (r.id === 'gold') { s.gold += v * dt; earned += v * dt; }
       else s.resources[r.id] += v * dt;
