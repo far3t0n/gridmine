@@ -92,7 +92,9 @@
         d.title = 'Хаб';
       } else {
         const t = bonused[i];
-        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '');
+        let adj = t && t.partner.some((pp) => pp.cellIdx === cellIdx && pp.slotIdx === i);
+        if (t) d.dataset.bonus = adj ? 'both' : (t.convRate ? 'conv' : 'self');
+        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '') + (adj ? ' adjacent' : '');
         const b = slot ? GM.buildingById[slot.type] : null;
         d.textContent = b ? b.icon : '·';
         let title = b ? b.name + ' L' + (slot.level||1) + ' · ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';

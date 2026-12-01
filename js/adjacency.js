@@ -17,14 +17,29 @@
     return out;
   }
 
-  // {type, cellIdx, slotIdx} — слоты с активным бонусом (для glow в UI)
+  // {type, cellIdx, slotIdx, rate, partner[]} — слоты с активным бонусом (t26: glow в UI)
+  // partner: соседние слоты, которые тоже в бонусе (симметричная пара)
   function bonusSlots() {
     const out = [];
+    const byKey = {};
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
         if (!slot) return;
         const t = GM.adjacencyBonus(ci, si);
-        if (t && t.rate > 0) out.push({ type: slot.type, cellIdx: ci, slotIdx: si, rate: t.rate });
+        if (t && (t.rate > 0 || t.convRate > 0)) {
+          const e = { type: slot.type, cellIdx: ci, slotIdx: si, rate: t.rate || 0, convRate: t.convRate || 0, partner: [] };
+          out.push(e); byKey[ci + ':' + si] = e;
+        }
+      });
+    });
+    out.forEach((e) => {
+      // соседние слоты той же клетки, где тоже активен бонус
+      GM.getNeighbors(e.cellIdx, e.slotIdx).forEach((n) => {
+        if (!n) return;
+        const cell = GM.state.cells[e.cellIdx];
+        const ns = cell.slots.indexOf(n);
+        const pk = e.cellIdx + ':' + ns;
+        if (byKey[pk]) e.partner.push({ cellIdx: e.cellIdx, slotIdx: ns });
       });
     });
     return out;

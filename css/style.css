@@ -81,7 +81,12 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .res-gold { color: var(--neon-gold); }
 
 /* Соседство (t04) — glow на бонусных слотах */
+/* t26: adjacency visual — обе стороны пары glow, обе-в-паре ярче */
 .slot.bonus { border-color: var(--neon-gold); box-shadow: 0 0 12px rgba(255, 209, 102, .55); animation: bonus-pulse 1.6s ease-in-out infinite; }
+.slot.adjacent { border-color: var(--neon-gold); box-shadow: 0 0 14px rgba(255, 209, 102, .75); animation: bonus-pulse 1.6s ease-in-out infinite; }
+.slot.bonus[data-bonus="both"] { box-shadow: 0 0 18px rgba(255, 209, 102, .9); }
+.slot.bonus[data-bonus="conv"] { border-color: #b388ff; box-shadow: 0 0 14px rgba(179, 136, 255, .7); animation: conv-pulse 1.6s ease-in-out infinite; }
+@keyframes conv-pulse { 50% { box-shadow: 0 0 22px rgba(179, 136, 255, .9); } }
 @keyframes bonus-pulse { 50% { box-shadow: 0 0 20px rgba(255, 209, 102, .8); } }
 
 /* t05: автоматизация */
