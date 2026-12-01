@@ -182,6 +182,29 @@
         render();
       });
       m.appendChild(row);
+      // t52: merge row — если есть второй одинаковый слот в той же клетке
+      if (GM.merge) {
+        const pi = GM.merge.partnerOf(s, menuSlot.cellIdx, menuSlot.slotIdx);
+        if (pi >= 0) {
+          const mrow = document.createElement('div');
+          mrow.className = 'slot-menu-item merge-btn';
+          const mb = GM.buildingById[slot.type];
+          mrow.innerHTML = '<span class="mi-icon">⚗</span><span class="mi-name">' + mb.icon + ' Слить L' + slot.level + '</span><span class="mi-rate">→ L' + (slot.level + 1) + (slot.level === 4 ? ' · 20% 💥' : '') + '</span><span class="mi-cost">—</span>';
+          mrow.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const r = GM.merge.merge(menuSlot.cellIdx, menuSlot.slotIdx, pi);
+            if (r.ok) {
+              closeMenu();
+              if (GM.sound) GM.sound.milestone();
+              if (GM.particles) { const mEl = el('slot-menu'); const rc = mEl && mEl.getBoundingClientRect(); if (rc) GM.particles.burst(rc.left + rc.width / 2, rc.top + 60); }
+              toast(r.destroyed ? '💥 Слияние сгорело! Оба здания разрушены' : '⚗ Слияние: ' + r.name + ' L' + r.level);
+              GM.save();
+            } else toast(r.err);
+            render();
+          });
+          m.appendChild(mrow);
+        }
+      }
       const sep = document.createElement('div');
       sep.className = 'slot-menu-sep';
       sep.textContent = '— построить заново —';
@@ -830,6 +853,7 @@
     if (GM.research) GM.research.mount(); // t46: наука
     if (GM.weather) GM.weather.mount(); // t49: погода
     if (GM.mutation) GM.mutation.mount(); // t51: мутация
+    if (GM.merge) GM.merge.mount(); // t52: слияние
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

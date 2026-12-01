@@ -62,6 +62,7 @@
     { id: 'tree1',     name: 'Первый узел',    icon: '🌳', desc: 'Купить 1 узел дерева',   check: (s) => (s.trees || []).length >= 1,  reward: { gold: 50 } },
     { id: 'tree5',     name: 'Путь',           icon: '🌲', desc: 'Купить 5 узлов',         check: (s) => (s.trees || []).length >= 5,  reward: { gold: 300 } },
     { id: 'tree15',    name: 'Философ',        icon: '🌿', desc: 'Купить 15 узлов',        check: (s) => (s.trees || []).length >= 15, reward: { gold: 1000 } },
+    { id: 'merge10',   name: 'Алхимик',         icon: '⚗',  desc: '10 слияний',             check: (s) => Number.isFinite(s.merges) && s.merges >= 10, reward: { gold: 500 } },
   ];
 
   // tick из main.js каждый tick: возвращает список новых {id, name, icon, desc, reward}

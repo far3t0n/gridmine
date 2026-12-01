@@ -595,3 +595,10 @@ body.wx-heat { filter: brightness(1.05) saturate(1.1); }
 .mut-panel { border-color: #0fa; }
 .mut-panel h2 { color: #4fa; }
 .mut-info { font-size: 13px; color: #cfa; text-align: center; padding: 4px 0; }
+
+/* ===== t52: merge ===== */
+.merge-panel { border-color: #c7f; }
+.merge-panel h2 { color: #d9a; }
+.merge-info { font-size: 13px; color: #ecc; text-align: center; padding: 4px 0; }
+.merge-btn { border: 1px solid rgba(200, 120, 255, .5); background: linear-gradient(90deg, rgba(200, 120, 255, .12), rgba(120, 200, 255, .08)); min-height: 44px; }
+.merge-btn:hover { box-shadow: 0 0 10px rgba(200, 120, 255, .4); }
