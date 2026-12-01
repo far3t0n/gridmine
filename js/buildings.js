@@ -96,7 +96,11 @@
   }
 
   // rates: {stone, wood, iron, coal, gold} — соседство (t04), автоматизация (t05/t22: rate всегда, L1×1 L2×2 L3×5 L4×10), клетки (t07)
-  function rates() {
+  function ratesBase() {
+    return rates({ skipMutation: true });
+  }
+
+  function rates(opts) { const skipMutation = opts && opts.skipMutation;
     const r = { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 };
     const cm = GM.cellMult ? GM.cellMult() * GM.scaleDebuff() : 1;
     const indM = GM.trees ? GM.trees.industryMult() : 1;
@@ -107,7 +111,7 @@
     const cgm = GM.prestige ? GM.prestige.crystalMults().gold : 1; // t48: gold veins
     const rm = GM.research ? GM.research.mults(GM.state) : { stone: 1, wood: 1, iron: 1, coal: 1, gold: 1 }; // t46: наука
     const wm = GM.weather ? GM.weather.mults(GM.state) : { stone: 1, wood: 1, iron: 1, coal: 1, gold: 1, nightGold: 1 }; // t49: погода
-    const mm = GM.mutation ? GM.mutation.mults(GM.state) : { stone: 1, wood: 1, iron: 1, coal: 1, gold: 1 }; // t51: мутация ×3
+    const mm = (!skipMutation && GM.mutation) ? GM.mutation.mults(GM.state) : { stone: 1, wood: 1, iron: 1, coal: 1, gold: 1 }; // t51: мутация ×3 (t55: skipMutation для cap)
     const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM * pm * sm * cm2;
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
@@ -165,5 +169,6 @@
   GM.demolish = demolish;
   GM.adjacencyBonus = adjacencyBonus;
   GM.rates = rates;
+  GM.ratesBase = ratesBase; // t55
   GM.convRate = convRate;
 })();

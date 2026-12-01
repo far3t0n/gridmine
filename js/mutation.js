@@ -51,14 +51,19 @@
     return b && b.resource ? b.resource : null;
   }
 
-  // mults: rate мут-ресурса ×3 (или ×0.5 при сгорании)
+  // mults: rate мут-ресурса ×3 (или ×0.5 при сгорании); t55: cap — если gold rate > 1000/s → ×2
   function mults(s) {
     s = s || GM.state;
     const m = { stone: 1, wood: 1, iron: 1, coal: 1, gold: 1 };
     if (!isActive(s)) return m;
     const r = resourceOf(s);
     if (!r) return m;
-    m[r] = burnActive(s) ? 0.5 : 3;
+    let mx = burnActive(s) ? 0.5 : 3;
+    if (mx === 3 && r === 'gold') {
+      const base = GM.ratesBase ? GM.ratesBase() : null; // t55: gold rate без мутации (ratesBase)
+      if (base && base.gold > 1000) mx = 2;
+    }
+    m[r] = mx;
     return m;
   }
 
