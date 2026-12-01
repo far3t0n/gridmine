@@ -111,11 +111,16 @@
           const t = adjacencyBonus(ci, si);
           const mult = (t && t.res && t.res === b.resource) ? t.rate : 1;
           const tm = GM.trees ? GM.trees.treeMult()[b.resource] : 1;
-          r[b.resource] += b.rate * (slot.level || 1) * mult * am * tm;
+          // t27: уникальный бонус клетки — множитель на её ресурсы
+          const cbm = GM.cellResMult ? GM.cellResMult(b.resource) : 1;
+          r[b.resource] += b.rate * (slot.level || 1) * mult * am * tm * cbm;
         }
         // t09: Factory — +1/с всех ресурсов
         if (slot.type === 'factory') {
-          for (const k of ['stone','wood','iron','coal','gold']) r[k] += 1 * (GM.automation ? GM.automation.rateMult() : 1) * cm * indM * pm;
+          for (const k of ['stone','wood','iron','coal','gold']) {
+            const cbm = GM.cellResMult ? GM.cellResMult(k) : 1;
+            r[k] += 1 * (GM.automation ? GM.automation.rateMult() : 1) * cm * indM * pm * cbm;
+          }
         }
       });
     });

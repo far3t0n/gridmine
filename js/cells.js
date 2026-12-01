@@ -17,6 +17,39 @@
     { idx: 9, cost: 200000, bonus: 3.00 },
   ];
 
+  // t27: уникальные бонусы клеток (idx 1..9 = клетки 2..10). Cell 1 = хаб, без бонуса.
+  const CELL_BONUSES = [
+    { idx: 1, res: 'gold',  val: 1.5,  label: '+50% gold' },
+    { idx: 2, res: 'stone', val: 1.5,  label: '+50% stone' },
+    { idx: 3, res: 'wood',  val: 1.5,  label: '+50% wood' },
+    { idx: 4, res: 'iron',  val: 1.5,  label: '+50% iron' },
+    { idx: 5, res: 'coal',  val: 1.5,  label: '+50% coal' },
+    { idx: 6, res: 'slots', val: 1,    label: '+1 слот' },
+    { idx: 7, res: 'all',   val: 1.10, label: '+10% all' },
+    { idx: 8, res: 'gold',  val: 1.25, label: '+25% gold' },
+    { idx: 9, res: 'all',   val: 1.15, label: '+15% all' },
+  ];
+
+  function cellBonusAt(idx) {
+    return CELL_BONUSES.find((b) => b.idx === idx) || null;
+  }
+
+  function cellResMult(res) {
+    let m = 1;
+    for (const b of CELL_BONUSES) {
+      if (b.idx < cellCount() && (b.res === res || b.res === 'all')) m *= b.val;
+    }
+    return m;
+  }
+
+  // t27: +1 слот у клетки с бонусом 'slots'
+  function cellSlotCap(ci) {
+    let cap = 10;
+    const b = cellBonusAt(ci);
+    if (b && b.res === 'slots') cap += b.val;
+    return cap;
+  }
+
   function cellCount() {
     const n = GM.state.captured;
     return (typeof n === 'number' && n >= 1) ? n : 1;
@@ -63,7 +96,16 @@
     if (s.gold < cost) return { ok: false, err: 'мало золота: нужно ' + cost };
     s.gold -= cost;
     s.captured += 1;
-    return { ok: true, idx: d.idx, bonus: d.bonus };
+    // t27: бонус 'slots' — расширяем слоты новой клетки
+    const nb = cellBonusAt(s.captured - 1);
+    if (nb && nb.res === 'slots') {
+      if (!Array.isArray(GM.state.cells) || GM.state.cells.length < s.captured) {
+        GM.state.cells = GM.state.cells || [];
+        while (GM.state.cells.length < s.captured) GM.state.cells.push({ slots: new Array(10).fill(null) });
+      }
+      GM.state.cells[s.captured - 1].slots = new Array(cellSlotCap(s.captured - 1)).fill(null);
+    }
+    return { ok: true, idx: d.idx, bonus: d.bonus, cellBonus: nb };
   }
 
   // Нормализовать: captured число, cells[0] существует
@@ -77,6 +119,10 @@
   }
 
   GM.CELL_DEFS = CELL_DEFS;
+  GM.CELL_BONUSES = CELL_BONUSES;
+  GM.cellBonusAt = cellBonusAt;
+  GM.cellResMult = cellResMult;
+  GM.cellSlotCap = cellSlotCap;
   GM.cellCount = cellCount;
   GM.cellMult = cellMult;
   GM.scaleDebuff = scaleDebuff;

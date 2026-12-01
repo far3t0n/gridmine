@@ -283,8 +283,13 @@
     for (let i = 0; i < 10; i++) {
       const d = document.createElement('div');
       d.className = 'cell-dot' + (i < n ? ' captured' : '') + (i === 0 ? ' hub' : '');
+      const cb = GM.cellBonusAt ? GM.cellBonusAt(i) : null;
       d.textContent = i + 1;
-      d.title = i < n ? 'Клетка ' + (i + 1) : 'Клетка ' + (i + 1) + ' — ' + (GM.CELL_DEFS[i - 1] ? fmt(GM.CELL_DEFS[i - 1].cost * (GM.trees ? GM.trees.cellCostMult() : 1)) : '?') + ' 🪙';
+      if (cb) d.classList.add('has-bonus');
+      let title = i === 0 ? 'Клетка 1 — хаб' : 'Клетка ' + (i + 1);
+      if (cb) title += ' · ' + cb.label;
+      if (i < n) d.title = title;
+      else d.title = title + ' — ' + (GM.CELL_DEFS[i - 1] ? fmt(GM.CELL_DEFS[i - 1].cost * (GM.trees ? GM.trees.cellCostMult() : 1)) : '?') + ' 🪙';
       map.appendChild(d);
     }
     const deb = GM.scaleDebuff();
@@ -294,7 +299,8 @@
     const btn = el('cells-buy');
     const nxCost = GM.cellCost ? GM.cellCost() : (nx ? nx.cost : 0);
     if (nx) {
-      btn.textContent = '⬢ Захватить клетку ' + (n + 1) + ' (' + fmt(nxCost) + '🪙 · +' + Math.round((nx.bonus - 1) * 100) + '%)';
+      const ncb = GM.cellBonusAt ? GM.cellBonusAt(n) : null;
+      btn.textContent = '⬢ Клетка ' + (n + 1) + ' · ' + (ncb ? ncb.label : '+' + Math.round((nx.bonus - 1) * 100) + '%') + ' (' + fmt(nxCost) + '🪙)';
       btn.disabled = s.gold < nxCost;
     } else {
       btn.textContent = 'максимум клеток';
