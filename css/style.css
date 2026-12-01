@@ -63,7 +63,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .mi-icon { font-size: 18px; width: 24px; text-align: center; }
 .mi-name { flex: 1; }
 .mi-rate { font-size: 12px; color: var(--neon); }
-.mi-cost { font-size: 13px; font-weight: 700; color: var(--neon-gold); }
+.mi-cost { font-size: 13px; font-weight: 700; color: var(--neon-gold); }.slot-menu-sep { font-size: 10px; text-align: center; color: var(--text); opacity: .4; padding: 4px 0 2px; }
 
 /* Тост */
 .toast {

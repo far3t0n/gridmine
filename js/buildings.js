@@ -36,6 +36,26 @@
     return { ok: true, building: b };
   }
 
+  // t25: upgrade buildings L1-5, cost = base * 2^(level-1)
+  const MAX_LEVEL = 5;
+  function cost(type, level) {
+    const b = byId[type];
+    if (!b) return Infinity;
+    return b.cost * Math.pow(2, (level || 1) - 1);
+  }
+
+  function upgrade(cellIdx, slotIdx) {
+    const cell = GM.state.cells[cellIdx];
+    const slot = cell && cell.slots[slotIdx];
+    if (!slot) return { ok: false, err: 'пусто' };
+    if (slot.level >= MAX_LEVEL) return { ok: false, err: 'макс' };
+    const c = cost(slot.type, slot.level);
+    if (GM.state.gold < c) return { ok: false, err: 'мало золота' };
+    GM.state.gold -= c;
+    slot.level += 1;
+    return { ok: true, level: slot.level };
+  }
+
   function demolish(cellIdx, slotIdx) {
     const cell = GM.state.cells[cellIdx];
     if (!cell || slotIdx === 0) return;
@@ -91,7 +111,7 @@
           const t = adjacencyBonus(ci, si);
           const mult = (t && t.res && t.res === b.resource) ? t.rate : 1;
           const tm = GM.trees ? GM.trees.treeMult()[b.resource] : 1;
-          r[b.resource] += b.rate * mult * am * tm;
+          r[b.resource] += b.rate * (slot.level || 1) * mult * am * tm;
         }
         // t09: Factory — +1/с всех ресурсов
         if (slot.type === 'factory') {
@@ -126,6 +146,9 @@
   GM.factoryCount = factoryCount;
   GM.canBuild = canBuild;
   GM.build = build;
+  GM.upgradeCost = cost;
+  GM.upgrade = upgrade;
+  GM.MAX_LEVEL = MAX_LEVEL;
   GM.demolish = demolish;
   GM.adjacencyBonus = adjacencyBonus;
   GM.rates = rates;

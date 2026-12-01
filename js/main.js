@@ -95,7 +95,7 @@
         d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '');
         const b = slot ? GM.buildingById[slot.type] : null;
         d.textContent = b ? b.icon : '·';
-        let title = b ? b.name + ' ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';
+        let title = b ? b.name + ' L' + (slot.level||1) + ' · ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';
         if (i === 2 && slot && slot.type === 'gold_mine') title += ' · твоя первая добыча — тапай: +1 золото';
         if (t) title += (t.convRate ? ' · бонус: +50% конверсия' : ' · бонус: +' + Math.round((t.rate - 1) * 100) + '%');
         d.title = title;
@@ -139,7 +139,34 @@
     }
     const s = GM.state;
     const cell = s.cells[menuSlot.cellIdx];
+    const slot = cell.slots[menuSlot.slotIdx];
     m.innerHTML = '<div class="slot-menu-title">Построить:</div>';
+    if (slot) {
+      // t25: upgrade row (L1-5, cost = base * 2^(level-1), rate x level)
+      const maxed = slot.level >= GM.MAX_LEVEL;
+      const uc = GM.upgradeCost(slot.type, slot.level);
+      const afford = !maxed && s.gold >= uc;
+      const row = document.createElement('div');
+      row.className = 'slot-menu-item' + (afford ? '' : ' disabled');
+      const b = GM.buildingById[slot.type];
+      row.innerHTML = '<span class="mi-icon">⬆</span><span class="mi-name">' + b.icon + ' ' + b.name + ' L' + slot.level + '</span><span class="mi-rate">' +
+        (maxed ? 'макс' : '→ L' + (slot.level + 1) + ' · rate x' + (slot.level + 1)) + '</span><span class="mi-cost">' + (maxed ? '—' : uc + '🪙') + '</span>';
+      if (!maxed) row.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = GM.upgrade(menuSlot.cellIdx, menuSlot.slotIdx);
+        if (r.ok) {
+          closeMenu();
+          if (GM.sound) GM.sound.build();
+          toast(b.icon + ' ' + b.name + ' L' + r.level);
+        } else toast(r.err);
+        render();
+      });
+      m.appendChild(row);
+      const sep = document.createElement('div');
+      sep.className = 'slot-menu-sep';
+      sep.textContent = '— построить заново —';
+      m.appendChild(sep);
+    }
     for (const b of GM.BUILDINGS) {
       const row = document.createElement('div');
       const afford = s.gold >= b.cost;
