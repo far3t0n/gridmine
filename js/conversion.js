@@ -79,16 +79,22 @@
     return { ok: done > 0, done, err: done === 0 ? 'мало ресурсов' : null };
   }
 
-  // t09: Авто-конверсия (i5) — Market авто торгует (i2 даёт ×2)
+  // t18: Авто-конверсия — каждый Market торгует 1x/s.
+  // Tree i5: +0.5x/s даже без Market. i2: ×2 скорость.
+  function marketAutoRate() {
+    const i5 = GM.trees && GM.trees.treeOwned('i5');
+    let base = marketCount() + (i5 ? 0.5 : 0);
+    if (GM.trees && GM.trees.treeOwned('i2')) base *= 2;
+    return base;
+  }
+
   function marketAutoTick(dt) {
     const s = GM.state;
-    if (!(GM.trees && GM.trees.treeOwned('i5'))) return 0;
-    const mk = marketCount();
-    if (mk === 0) return 0;
-    const x2 = GM.trees.treeOwned('i2') ? 2 : 1;
+    const rate = marketAutoRate();
+    if (rate <= 0) return 0;
     if (s.marketAutoProgress === undefined) s.marketAutoProgress = 0;
     let trades = 0;
-    let p = s.marketAutoProgress + dt * 0.5 * mk * x2;
+    let p = s.marketAutoProgress + dt * rate;
     const doTrade = () => {
       let best = null;
       for (const r of MARKET_RECIPES) {
@@ -139,7 +145,7 @@
 
   GM.market = {
     MARKET_RECIPES, TOOL_LEVELS,
-    smithyCount, marketCount, smithyTick, marketConvert, marketAutoTick,
+    smithyCount, marketCount, smithyTick, marketConvert, marketAutoRate, marketAutoTick,
     toolBonus, toolInfo, buyTool,
   };
 })();

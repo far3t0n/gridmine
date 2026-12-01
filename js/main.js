@@ -268,6 +268,7 @@
       rows += '<div class="conv-row"><span class="conv-name">' + r.name + '</span><button class="conv-btn" data-rc="' + r.id + '">×1</button><button class="conv-btn" data-rm="' + r.id + '">max</button></div>';
     }
     body.innerHTML = '<div class="conv-sub" id="conv-smithy">Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (авто)</div>' +
+      '<div class="conv-sub" id="conv-auto">Market: авто —</div>' +
       '<div id="conv-recipes">' + rows + '</div>' +
       '<div class="conv-tools"><span class="conv-tools-label" id="conv-tools"></span><button class="conv-btn tool-btn" id="conv-buytool"></button></div>';
     p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
@@ -302,6 +303,9 @@
     el('conv-smithy').textContent = sm > 0
       ? 'Smithy ×' + sm + ' (+' + convMult + '% бонуса): 5 ⚙️ + 5 ⬛ → 1 🔧 · 🔧 ' + s.tools + ' · ' + Math.floor((s.smithyProgress || 0) * 100) + '%'
       : 'Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (построй Smithy)';
+    // t18: авто-конверсия — скорость Market
+    const autoRate = m.marketAutoRate ? m.marketAutoRate() : 0;
+    el('conv-auto').textContent = 'Market: авто ' + (autoRate > 0 ? autoRate + 'x/s' : '— (построй Market)');
     for (const r of m.MARKET_RECIPES) {
       const mult = (mk > 0 ? 2 : 1) * (GM.trees && GM.trees.treeOwned('i2') ? 2 : 1);
       const can = s.resources[r.in] >= r.n * mult;
