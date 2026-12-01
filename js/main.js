@@ -802,6 +802,15 @@
         toast('🏛 Налог: -' + t53 + '🪙');
       }
     }
+    if (GM.elite) { // t54: элитные квесты (24h timer, reward ×5)
+      const r54 = GM.elite.tick();
+      if (r54.activated) toast('⭐ Элитный квест: ' + r54.activated.name + ' — 24h!');
+      if (r54.expired.length) toast('⏳ Элитный квест не выполнен: ' + r54.expired[0].name);
+      if (r54.completed.length) {
+        toast('⭐ Элита: ' + r54.completed[0].name + ' (+' + r54.completed[0].reward.gold + '🪙)');
+        if (GM.sound) GM.sound.milestone();
+      }
+    }
     if (GM.crafting) GM.crafting.tick(dt); // t44: сброс бафов
     if (GM.mutation) { // t51: мутация — spawn 0.1%/tick после cooldown
       const spawned = GM.mutation.tick(dt);
@@ -861,6 +870,7 @@
     if (GM.mutation) GM.mutation.mount(); // t51: мутация
     if (GM.merge) GM.merge.mount(); // t52: слияние
     if (GM.taxes) GM.taxes.mount(); // t53: налоги
+    if (GM.elite) GM.elite.mount(); // t54: элитные квесты
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст
