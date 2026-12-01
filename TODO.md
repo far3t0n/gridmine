@@ -10,7 +10,7 @@
 ## Приоритет 1 (механики)
 - [x] [t04-adjacency.md](done/t04-adjacency.md) — соседство: бонусы за пары
 - [x] [t05-automation.md](done/t05-automation.md) — 4 уровня автоматизации
-- [ ] [t06-conversion.md](tasks/t06-conversion.md) — Smithy + Market, инструменты
+- [x] [t06-conversion.md](done/t06-conversion.md) — Smithy + Market, инструменты
 - [ ] [t07-cells.md](tasks/t07-cells.md) — 2-10 клеток, бонусы, дебафф
 
 ## Приоритет 2 (деревья)
