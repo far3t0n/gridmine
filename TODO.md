@@ -15,7 +15,7 @@
 
 ## Приоритет 2 (деревья)
 - [x] [t08-tree-mining.md](done/t08-tree-mining.md) — дерево Добыча (5 узлов)
-- [ ] [t09-tree-industry.md](tasks/t09-tree-industry.md) — дерево Промышленность (5 узлов)
+- [x] [t09-tree-industry.md](done/t09-tree-industry.md) — дерево Промышленность (5 узлов)
 - [ ] [t10-tree-infra.md](tasks/t10-tree-infra.md) — дерево Инфраструктура (5 узлов)
 
 ## Приоритет 3 (системы)
