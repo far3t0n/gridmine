@@ -29,6 +29,7 @@
       daily: { lastClaim: 0, streak: 0 }, // t38
       boss: null,              // t39: {type,hp,max,until}
       bossCdUntil: 0,          // t39: cooldown boss-спавна: ежедневный бонус
+      quests: { done: {} },      // t41: квесты {id: ts}
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -78,6 +79,7 @@
       state.daily = (data.daily && typeof data.daily === 'object') ? { lastClaim: Number.isFinite(data.daily.lastClaim) ? data.daily.lastClaim : 0, streak: Number.isFinite(data.daily.streak) ? data.daily.streak : 0 } : { lastClaim: 0, streak: 0 }; // t38
       state.boss = (data.boss && typeof data.boss === 'object' && data.boss.type && Number.isFinite(data.boss.hp) && data.boss.hp > 0) ? data.boss : null; // t39
       state.bossCdUntil = Number.isFinite(data.bossCdUntil) ? data.bossCdUntil : 0; // t39
+      state.quests = (data.quests && typeof data.quests === 'object' && typeof data.quests.done === 'object') ? data.quests : { done: {} }; // t41
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

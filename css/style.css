@@ -448,3 +448,15 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .boss-btn.boss-fight { border-color: #fa0; background: rgba(255,160,0,.1); color: #fd9; }
 .boss-btn.boss-fight:hover:not(:disabled) { background: rgba(255,160,0,.25); box-shadow: 0 0 10px rgba(255,160,0,.5); }
 .boss-reward { display: block; margin-top: 4px; font-size: 12px; color: #fb5; }
+
+/* ===== t41: quests ===== */
+.quest-list { display: flex; flex-direction: column; gap: 6px; }
+.quest-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 44px; border: 1px solid #2a2a3a; border-radius: 8px; background: rgba(255, 255, 255, 0.02); }
+.quest-item.done { opacity: 0.5; }
+.quest-item.done .quest-name::after { content: ' ✔'; color: #0f8; }
+.quest-item:not(.done) { border-color: rgba(0, 255, 255, 0.35); box-shadow: 0 0 8px rgba(0, 255, 255, 0.15); }
+.quest-icon { font-size: 18px; flex-shrink: 0; }
+.quest-name { font-weight: 600; color: #e0e0ff; white-space: nowrap; }
+.quest-desc { font-size: 11px; color: #888; flex: 1; }
+.quest-reward { font-size: 12px; color: #ffd700; white-space: nowrap; flex-shrink: 0; }
+.quest-info { margin-top: 8px; font-size: 12px; color: #0ff; text-align: center; }

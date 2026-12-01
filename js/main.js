@@ -480,6 +480,35 @@
   }
 
 
+  // ===== t41: quests =====
+  function mountQuestsPanel() {
+    if (!GM.quests) return;
+    const p = makePanel('Квесты');
+    p.dataset.key = 'quests';
+    const body = p.querySelector('.panel-body');
+    body.innerHTML = '<div class="quest-list" id="quest-list"></div><div class="quest-info" id="quest-info"></div>';
+    for (const q of GM.quests.list) {
+      const d = document.createElement('div');
+      d.id = 'quest-' + q.id;
+      d.className = 'quest-item';
+      d.innerHTML = '<span class="quest-icon">' + q.icon + '</span><span class="quest-name">' + q.name + '</span><span class="quest-desc">' + q.desc + '</span><span class="quest-reward">+' + q.reward.gold + '🪙</span>';
+      body.insertBefore(d, body.querySelector('.quest-info'));
+    }
+    renderQuests();
+  }
+
+  function renderQuests() {
+    if (!GM.quests) return;
+    const s = GM.state;
+    const st = (s.quests && s.quests.done) || {};
+    for (const q of GM.quests.list) {
+      const d = document.getElementById('quest-' + q.id);
+      if (d) d.classList.toggle('done', !!st[q.id]);
+    }
+    const info = document.getElementById('quest-info');
+    if (info) info.textContent = GM.quests.count() + '/' + GM.quests.list.length;
+  }
+
   // ===== t37: shop =====
   function mountShopPanel() {
     if (!GM.shop) return;
@@ -638,6 +667,14 @@
         renderAchievements();
       }
     }
+    if (GM.quests) {
+      const done = GM.quests.tick();
+      if (done.length) {
+        toast('🎯 Квест: ' + done[done.length - 1].name + ' (+' + done[done.length - 1].reward.gold + '🪙)');
+        if (GM.sound) GM.sound.milestone();
+        renderQuests();
+      }
+    }
     render();
   }
 
@@ -666,6 +703,7 @@
     mountPrestigePanel();
     mountMilestonesPanel();
     mountAchievementsPanel(); // t36
+    mountQuestsPanel(); // t41
     mountShopPanel(); // t37
     if (GM.daily) GM.daily.mount(); // t38: daily bonus
     if (GM.boss) GM.boss.mount(); // t39: boss event
