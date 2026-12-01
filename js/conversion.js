@@ -60,18 +60,20 @@
   }
 
   // Market: ручной рецепт. count — сколько раз применить (1 или asMany)
+  // Ручной обмен всегда работает. Market = ×2 скорость (i2 tree).
   function marketConvert(recipeId, count) {
     const s = GM.state;
     const r = MARKET_RECIPES.find((x) => x.id === recipeId);
     if (!r) return { ok: false, err: 'нет рецепта' };
     const mk = marketCount();
-    if (mk === 0) return { ok: false, err: 'нет Market' };
-    const treeM = GM.trees && GM.trees.treeOwned('i2') ? 2 : 1; // t09: Оптовая торговля — Market ×2
+    const treeM = GM.trees && GM.trees.treeOwned('i2') ? 2 : 1;
+    // Ручной: 1x. Market: 2x. Tree i2: 2x.
+    const mult = (mk > 0 ? 2 : 1) * treeM;
     let done = 0;
     for (let i = 0; i < count; i++) {
-      if (s.resources[r.in] < r.n * treeM) break;
-      s.resources[r.in] -= r.n * treeM;
-      s.resources[r.out] += r.v * treeM;
+      if (s.resources[r.in] < r.n * mult) break;
+      s.resources[r.in] -= r.n * mult;
+      s.resources[r.out] += r.v * mult;
       done++;
     }
     return { ok: done > 0, done, err: done === 0 ? 'мало ресурсов' : null };
