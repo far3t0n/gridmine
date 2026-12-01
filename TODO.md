@@ -19,6 +19,6 @@
 - [x] [t10-tree-infra.md](done/t10-tree-infra.md) — дерево Инфраструктура (5 узлов)
 
 ## Приоритет 3 (системы)
-- [ ] [t11-prestige.md](tasks/t11-prestige.md) — prestige: кристаллы
+- [x] [t11-prestige.md](done/t11-prestige.md) — prestige: кристаллы
 - [ ] [t12-offline-save.md](tasks/t12-offline-save.md) — offline 8ч + save/load
 - [ ] [t13-mobile-sound.md](tasks/t13-mobile-sound.md) — mobile 375px + звук
