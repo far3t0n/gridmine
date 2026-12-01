@@ -6,11 +6,11 @@
 
   // Панели: элемент + условие показа
   const PANELS = [
-    { id: 'auto',       key: 'automation', test: () => (GM.state.gold || 0) >= 100 },
-    { id: 'trees',      key: 'trees',      test: () => (GM.state.trees || []).length >= 1 },
-    { id: 'cells',      key: 'cells',      test: () => (GM.state.gold || 0) >= 10000 || (GM.state.captured || 1) >= 2 },
-    { id: 'conv',       key: 'conversion', test: () => buildingCount() >= 1 },
-    { id: 'prestige',   key: 'prestige',   test: () => (GM.state.totalGold || 0) >= 1000000 },
+    { id: 'auto',       key: 'automation', test: () => (GM.state.gold || 0) >= 100, toast: (el) => toastPanel(el, '⚙️ Автоматизация') },
+    { id: 'trees',      key: 'trees',      test: () => (GM.state.trees || []).length >= 1, toast: (el) => toastPanel(el, '🌲 Дерева улучшений') },
+    { id: 'cells',      key: 'cells',      test: () => (GM.state.gold || 0) >= 10000 || (GM.state.captured || 1) >= 2, toast: (el) => toastPanel(el, '⬢ Клетки') },
+    { id: 'conv',       key: 'conversion', test: () => buildingCount() >= 1, toast: (el) => toastPanel(el, '💱 Конверсия') },
+    { id: 'prestige',   key: 'prestige',   test: () => (GM.state.totalGold || 0) >= 1000000, toast: (el) => toastPanel(el, '💎 Prestige') },
   ];
   const BY_ID = {};
   for (const p of PANELS) BY_ID[p.id] = p;
@@ -23,10 +23,18 @@
     return n;
   }
 
+  // t16: toast при первом показе панели
+  let _toastFn = null;
+  function toastPanel(el, name) {
+    el.classList.remove('collapsed');
+    if (_toastFn) _toastFn(name + ' — панель открыта');
+  }
+
   function panelEl(p) {
-    const el = p.el || (typeof document !== 'undefined' ? document.getElementById(p.id) : null);
-    p.el = el;
-    return el;
+    if (p.el) return p.el;
+    if (typeof document === 'undefined') return null;
+    p.el = document.getElementById('panel-' + p.id) || null;
+    return p.el;
   }
 
   // Показываем только revealed панели; при первом показе — toast
@@ -39,6 +47,7 @@
         if (el.hasAttribute('data-revealed')) continue;
         el.removeAttribute('hidden');
         el.setAttribute('data-revealed', '1');
+        el.classList.remove('collapsed'); // t16: показываем раскрытой
         if (p.toast) p.toast(el);
       } else {
         el.setAttribute('hidden', '');
@@ -72,5 +81,5 @@
     }
   }
 
-  GM.reveal = { PANELS, BY_ID, buildingCount, apply, firstAction };
+  GM.reveal = { PANELS, BY_ID, buildingCount, apply, firstAction, toast: (fn) => { _toastFn = fn; } };
 })();

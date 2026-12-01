@@ -515,3 +515,43 @@ ok('t13: sound toggle', GM.sound.toggle() === false && GM.sound.isEnabled() === 
 ok('t13: sound toggle back', GM.sound.toggle() === true && GM.sound.isEnabled() === true);
 // blip calls should not throw (no AudioContext in node → ensure() returns false, no-op)
 ok('t13: blip no-throw (no ctx)', (function(){ try { GM.sound.build(); GM.sound.convert(); GM.sound.prestige(); GM.sound.click(); return true; } catch(e) { return false; } })());
+
+// ===== t16: progressive reveal =====
+require('/home/u/gridmine/js/reveal.js');
+const RV = GM.reveal;
+ok('t16: reveal object', RV && typeof RV.apply === 'function' && typeof RV.firstAction === 'function');
+ok('t16: 5 panels', RV.PANELS.length === 5);
+ok('t16: buildingCount start', (function(){ GM.state = GM.freshState(); return RV.buildingCount() === 1; })());
+// fresh state: conv test true (quarry), auto false (gold=10<100), cells false, trees false, prestige false
+const convT = RV.PANELS.find((p) => p.id === 'conv').test();
+const autoT = RV.PANELS.find((p) => p.id === 'auto').test();
+const cellsT = RV.PANELS.find((p) => p.id === 'cells').test();
+const treesT = RV.PANELS.find((p) => p.id === 'trees').test();
+const presT = RV.PANELS.find((p) => p.id === 'prestige').test();
+ok('t16: fresh conv=true', convT === true);
+ok('t16: fresh auto=false', autoT === false);
+ok('t16: fresh cells=false', cellsT === false);
+ok('t16: fresh trees=false', treesT === false);
+ok('t16: fresh prestige=false', presT === false);
+// gold 100 → auto
+GM.state.gold = 100;
+ok('t16: gold100 auto=true', RV.PANELS.find((p) => p.id === 'auto').test() === true);
+// gold 10K → cells
+GM.state.gold = 10000;
+ok('t16: gold10K cells=true', RV.PANELS.find((p) => p.id === 'cells').test() === true);
+// tree → trees
+GM.state.trees = ['m1'];
+ok('t16: tree trees=true', RV.PANELS.find((p) => p.id === 'trees').test() === true);
+// 1M → prestige
+GM.state.totalGold = 1000000;
+ok('t16: 1M prestige=true', RV.PANELS.find((p) => p.id === 'prestige').test() === true);
+// captured=2 → cells even without 10K
+GM.state = GM.freshState(); GM.state.captured = 2; GM.state.cells.push({ slots: new Array(10).fill(null) });
+ok('t16: captured2 cells=true', RV.PANELS.find((p) => p.id === 'cells').test() === true);
+// buildingCount after build
+GM.state = GM.freshState(); GM.state.gold = 1000; GM.build(0, 2, 'lumber_mill');
+ok('t16: buildingCount=2', RV.buildingCount() === 2);
+// apply() no-throw in node (no document)
+ok('t16: apply no-throw (no dom)', (function(){ try { RV.apply(); return true; } catch(e) { return false; } })());
+// firstAction no-throw in node
+ok('t16: firstAction no-throw (no dom)', (function(){ try { RV.firstAction(); return true; } catch(e) { return false; } })());

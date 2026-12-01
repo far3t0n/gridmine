@@ -12,7 +12,6 @@
   function makePanel(title) {
     const p = document.createElement('div');
     p.className = 'panel';
-    if (p.dataset.key) p.id = 'panel-' + p.dataset.key;
     const h = document.createElement('h2');
     h.textContent = title;
     const body = document.createElement('div');
@@ -44,6 +43,7 @@
     }
     s.cells.forEach((cell, i) => renderCell(cell, i));
     if (menuSlot) renderMenu();
+    if (GM.reveal) GM.reveal.firstAction(); // t16: после renderCell (slots пересозданы)
   }
 
   function renderAuto() {
@@ -399,7 +399,6 @@
       else s.resources[r.id] += v * dt;
     }
     if (GM.prestige) GM.prestige.addEarned(earned);
-    if (GM.reveal) GM.reveal.firstAction();
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
       if (made > 0) toast('🔧 +1 инструмент');
@@ -422,6 +421,9 @@
     mountConversionPanel();
     mountPrestigePanel();
     mountSoundBtn();
+    // t16: id для reveal-панелей (после всех mount — data-key уже стоит)
+    document.querySelectorAll('.panel[data-key]').forEach((p) => { if (!p.id) p.id = 'panel-' + p.dataset.key; });
+    if (GM.reveal) GM.reveal.toast(toast); // t16: toast при показе панели
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();
