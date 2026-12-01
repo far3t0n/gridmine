@@ -204,3 +204,14 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .panel h2::after { content: ' ▾'; color: var(--muted); font-size: 12px; }
 .panel.collapsed h2::after { content: ' ▸'; }
 .panel.collapsed .panel-body { display: none; }
+
+/* t16: progressive reveal */
+.panel[hidden] { display: none; }
+/* first action: подсветка целевого слота */
+.slot.fa-target { border-color: var(--neon); box-shadow: 0 0 14px rgba(0, 245, 212, .7); animation: first-pulse 1.4s ease-in-out infinite; cursor: pointer; }
+.first-banner {
+  margin: 10px 0; padding: 10px 12px;
+  border: 1px solid var(--neon); border-radius: 8px;
+  color: var(--neon); font-size: 14px; text-align: center;
+  box-shadow: 0 0 10px rgba(0, 245, 212, .25);
+}

@@ -12,6 +12,7 @@
   function makePanel(title) {
     const p = document.createElement('div');
     p.className = 'panel';
+    if (p.dataset.key) p.id = 'panel-' + p.dataset.key;
     const h = document.createElement('h2');
     h.textContent = title;
     const body = document.createElement('div');
@@ -29,6 +30,7 @@
   function render() {
     const s = GM.state;
     const rates = GM.rates();
+    if (GM.reveal) GM.reveal.apply();
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
     renderAuto();
@@ -62,6 +64,8 @@
 
   function mountAutoPanel() {
     const p = makePanel('Автоматизация');
+    p.dataset.key = 'auto';
+    p.classList.add('collapsed'); // t16: collapsed по умолчанию
     p.querySelector('.panel-body').innerHTML = '<div class="auto-row"><span class="auto-level" id="auto-level"></span><button class="auto-btn" id="auto-upgrade"></button></div>';
     el('auto-upgrade').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -163,6 +167,8 @@
   // ===== t08: дерево Добыча =====
   function mountTreeList(arr, title, icon) {
     const p = makePanel(title);
+    p.dataset.key = 'trees'; // t16: id ставится только на первую
+    p.classList.add('collapsed'); // t16: collapsed по умолчанию
     let rows = '';
     for (const n of arr) {
       rows += '<div class="tree-node" id="tree-' + n.id + '">' +
@@ -171,8 +177,6 @@
         '<button class="conv-btn tree-btn" id="treebuy-' + n.id + '"></button></div>';
     }
     p.querySelector('.panel-body').innerHTML = '<div class="tree-list">' + rows + '</div>';
-    // t15: progressive reveal — панель скрыта до первого узла
-    if (!arr.some((n) => GM.trees.treeOwned(n.id))) p.classList.add('collapsed');
     for (const n of arr) {
       document.getElementById('treebuy-' + n.id).addEventListener('click', (e) => {
         e.stopPropagation();
@@ -213,6 +217,8 @@
 
   function mountCellsPanel() {
     const p = makePanel('Клетки');
+    p.dataset.key = 'cells';
+    p.classList.add('collapsed'); // t16: collapsed по умолчанию
     p.querySelector('.panel-body').innerHTML = '<div class="cells-map" id="cells-map"></div><div class="cells-info" id="cells-info"></div><button class="auto-btn cells-buy" id="cells-buy"></button>';
     el('cells-buy').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -254,6 +260,8 @@
 
   function mountConversionPanel() {
     const p = makePanel('Конверсия');
+    p.dataset.key = 'conv';
+    p.classList.add('collapsed'); // t16: collapsed по умолчанию
     const body = p.querySelector('.panel-body');
     let rows = '';
     for (const r of GM.market.MARKET_RECIPES) {
@@ -314,6 +322,8 @@
   // ===== t11: prestige =====
   function mountPrestigePanel() {
     const p = makePanel('Prestige');
+    p.dataset.key = 'prestige';
+    p.classList.add('collapsed'); // t16: collapsed по умолчанию
     p.querySelector('.panel-body').innerHTML = '<div class="prestige-info" id="prestige-info"></div>' +
       '<button class="prestige-btn" id="prestige-btn"></button>' +
       '<div class="prestige-warn" id="prestige-warn">Сброс: золото, ресурсы, здания, клетки. Остаётся: кристаллы, деревья.</div>';
@@ -389,6 +399,7 @@
       else s.resources[r.id] += v * dt;
     }
     if (GM.prestige) GM.prestige.addEarned(earned);
+    if (GM.reveal) GM.reveal.firstAction();
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
       if (made > 0) toast('🔧 +1 инструмент');

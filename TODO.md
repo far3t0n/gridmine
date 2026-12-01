@@ -25,5 +25,5 @@
 
 ## Приоритет 4 (фиксы)
 - [x] [t14-start-fix.md](done/t14-start-fix.md) — chicken-and-egg: 10 золота + 1 quarry
-- [ ] [t15-design-wide.md](tasks/t15-design-wide.md) — wide layout, 2 колонки, collapse
+- [x] [t15-design-wide.md](done/t15-design-wide.md) — wide layout, 2 колонки, collapse
 - [ ] [t16-ui-reveal.md](tasks/t16-ui-reveal.md) — progressive reveal, first action
