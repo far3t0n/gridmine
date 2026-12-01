@@ -1,4 +1,4 @@
-// buildings.js — 7 зданий, слоты, build/demolish (Grid Mine)
+// buildings.js — 7 зданий, слоты, build/demolish, соседство (t02+t04)
 (function () {
   'use strict';
 
@@ -39,16 +39,65 @@
     cell.slots[slotIdx] = null;
   }
 
-  // rates: {stone, wood, iron, coal, gold} — соседство/клетки добавятся в t04/t07
+  // Бонусы соседства (t04):
+  //  Quarry + Lumber Mill рядом = +20% камень
+  //  Mine + Coal Mine рядом = +20% железо
+  //  Smithy + Mine + Coal Mine (все рядом) = +50% конверсия
+  const PAIR_BONUS = {
+    quarry:      { partner: 'lumber_mill', res: 'stone', rate: 1.2 },
+    lumber_mill: { partner: 'quarry',      res: 'wood',  rate: 1.2 },
+    mine:        { partner: 'coal_mine',   res: 'iron',  rate: 1.2 },
+    coal_mine:   { partner: 'mine',        res: 'coal',  rate: 1.2 },
+  };
+
+  function hasNeighborType(cellIdx, slotIdx, types) {
+    return GM.getNeighbors(cellIdx, slotIdx).some((n) => n && types.includes(n.type));
+  }
+
+  function adjacencyBonus(cellIdx, slotIdx) {
+    const slot = GM.state.cells[cellIdx].slots[slotIdx];
+    if (!slot) return null;
+    // Smithy в центре: Mine и Coal Mine оба рядом → +50% конверсия
+    if (slot.type === 'smithy') {
+      if (hasNeighborType(cellIdx, slotIdx, ['mine']) && hasNeighborType(cellIdx, slotIdx, ['coal_mine'])) {
+        return { convRate: 1.5 };
+      }
+      return null;
+    }
+    const p = PAIR_BONUS[slot.type];
+    if (p && hasNeighborType(cellIdx, slotIdx, [p.partner])) {
+      return { res: p.res, rate: p.rate };
+    }
+    return null;
+  }
+
+  // rates: {stone, wood, iron, coal, gold} — соседство в t04, клетки в t07
   function rates() {
     const r = { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 };
-    for (const cell of GM.state.cells) {
-      for (const slot of cell.slots) {
-        if (!slot) continue;
+    GM.state.cells.forEach((cell, ci) => {
+      cell.slots.forEach((slot, si) => {
+        if (!slot) return;
         const b = byId[slot.type];
-        if (b && b.rate) r[b.resource] += b.rate;
-      }
-    }
+        if (b && b.rate) {
+          const t = adjacencyBonus(ci, si);
+          const mult = (t && t.res && t.res === b.resource) ? t.rate : 1;
+          r[b.resource] += b.rate * mult;
+        }
+      });
+    });
+    return r;
+  }
+
+  // Скорость конверсии (Smithy) — используется в t06
+  function convRate() {
+    let r = 1;
+    GM.state.cells.forEach((cell, ci) => {
+      cell.slots.forEach((slot, si) => {
+        if (!slot || slot.type !== 'smithy') return;
+        const t = adjacencyBonus(ci, si);
+        if (t && t.convRate) r = Math.max(r, t.convRate);
+      });
+    });
     return r;
   }
 
@@ -57,5 +106,7 @@
   GM.canBuild = canBuild;
   GM.build = build;
   GM.demolish = demolish;
+  GM.adjacencyBonus = adjacencyBonus;
   GM.rates = rates;
+  GM.convRate = convRate;
 })();

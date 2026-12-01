@@ -79,3 +79,7 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .res-item .ri-icon { display: block; font-size: 18px; }
 .res-item .ri-rate { display: block; font-size: 10px; color: var(--neon); font-weight: 400; }
 .res-gold { color: var(--neon-gold); }
+
+/* Соседство (t04) — glow на бонусных слотах */
+.slot.bonus { border-color: var(--neon-gold); box-shadow: 0 0 12px rgba(255, 209, 102, .55); animation: bonus-pulse 1.6s ease-in-out infinite; }
+@keyframes bonus-pulse { 50% { box-shadow: 0 0 20px rgba(255, 209, 102, .8); } }

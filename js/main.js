@@ -25,6 +25,8 @@
     const grid = el('cell-slots' + (cellIdx > 0 ? '-' + cellIdx : ''));
     if (!grid) return;
     grid.innerHTML = '';
+    const bonused = {};
+    GM.bonusSlots().forEach((t) => { if (t.cellIdx === cellIdx) bonused[t.slotIdx] = t; });
     cell.slots.forEach((slot, i) => {
       const d = document.createElement('div');
       if (i === 0) {
@@ -32,10 +34,13 @@
         d.textContent = '⬢';
         d.title = 'Хаб';
       } else {
-        d.className = 'slot' + (slot ? ' occupied' : '');
+        const t = bonused[i];
+        d.className = 'slot' + (slot ? ' occupied' : '') + (t ? ' bonus' : '');
         const b = slot ? GM.buildingById[slot.type] : null;
         d.textContent = b ? b.icon : '·';
-        d.title = b ? b.name + ' ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';
+        let title = b ? b.name + ' ' + b.rate + '/s' : 'Пустой слот — тапни, чтобы построить';
+        if (t) title += (t.convRate ? ' · бонус: +50% конверсия' : ' · бонус: +' + Math.round((t.rate - 1) * 100) + '%');
+        d.title = title;
         d.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleMenu(cellIdx, i, d);
