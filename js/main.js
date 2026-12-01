@@ -117,6 +117,7 @@
             // t20: +1 float над слотом
             const rr = d.getBoundingClientRect();
             spawnFloat(rr.left + rr.width / 2, rr.top + 6, '+' + g, slot.type === 'gold_mine');
+            if (GM.particles) GM.particles.spawn(rr.left + rr.width / 2, rr.top + 6, 'sparkle', 5);
           }
         } else {
           toggleMenu(cellIdx, i, d);
@@ -165,6 +166,7 @@
         if (r.ok) {
           closeMenu();
           if (GM.sound) GM.sound.build();
+          if (GM.particles) { const mEl = el('slot-menu'); const r2 = mEl && mEl.getBoundingClientRect(); if (r2) GM.particles.spawn(r2.left + r2.width / 2, r2.top + 40, 'dust', 8); }
           toast(b.icon + ' ' + b.name + ' L' + r.level);
         } else toast(r.err);
         render();
@@ -190,6 +192,13 @@
         if (r.ok) {
           closeMenu();
           if (GM.sound) GM.sound.build();
+          // t32: dust при build
+          if (GM.particles) {
+            const slotEl = el('cell-slots' + (menuSlot.cellIdx > 0 ? '-' + menuSlot.cellIdx : ''));
+            const sd = slotEl && slotEl.children[menuSlot.slotIdx];
+            const rc = sd && sd.getBoundingClientRect();
+            if (rc) GM.particles.spawn(rc.left + rc.width / 2, rc.top + rc.height / 2, 'dust', 10);
+          }
           // t20: scale-in + glow нового здания
           const slotEl = el('cell-slots' + (menuSlot.cellIdx > 0 ? '-' + menuSlot.cellIdx : ''));
           const sd = slotEl && slotEl.children[menuSlot.slotIdx];
@@ -500,7 +509,11 @@
     // t29: golden event — chance 1%/tick, 2x gold на 60s
     if (GM.prestige) {
       const triggered = GM.prestige.goldenTick(dt);
-      if (triggered) { toast('⚡ Золотое событие: 2x gold 60s!'); if (GM.sound) GM.sound.golden(); }
+      if (triggered) {
+        toast('⚡ Золотое событие: 2x gold 60s!');
+        if (GM.sound) GM.sound.golden();
+        if (GM.particles) GM.particles.burst(window.innerWidth / 2, 80); // t32: burst
+      }
     }
     const gm = GM.prestige ? GM.prestige.goldenMult() : 1;
     for (const r of GM.RESOURCES) {
@@ -552,6 +565,7 @@
     mountPrestigePanel();
     mountMilestonesPanel();
     mountSoundBtn();
+    if (GM.particles) GM.particles.start(); // t32: canvas overlay
     // t16: id для reveal-панелей (после всех mount — data-key уже стоит)
     document.querySelectorAll('.panel[data-key]').forEach((p) => { if (!p.id) p.id = 'panel-' + p.dataset.key; });
     if (GM.reveal) GM.reveal.toast(toast); // t16: toast при показе панели

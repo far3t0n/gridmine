@@ -313,3 +313,10 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 }
 .sound-btn:active { transform: scale(.94); }
 .sound-btn.off { color: var(--muted); box-shadow: none; }
+
+/* t32: particles — canvas overlay поверх layout */
+.particles-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
