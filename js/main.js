@@ -101,7 +101,13 @@
         e.stopPropagation();
         if (slot) {
           const g = GM.automation.clickBuilding(cellIdx, i);
-          if (g > 0) { toast('+' + g + ' ' + GM.buildingById[slot.type].resource); if (GM.sound) GM.sound.click(); }
+          if (g > 0) {
+            toast('+' + g + ' ' + GM.buildingById[slot.type].resource);
+            if (GM.sound) GM.sound.click();
+            // t20: +1 float над слотом
+            const rr = d.getBoundingClientRect();
+            spawnFloat(rr.left + rr.width / 2, rr.top + 6, '+' + g, slot.type === 'gold_mine');
+          }
         } else {
           toggleMenu(cellIdx, i, d);
         }
@@ -144,7 +150,14 @@
       row.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = GM.build(menuSlot.cellIdx, menuSlot.slotIdx, b.id);
-        if (r.ok) { closeMenu(); if (GM.sound) GM.sound.build(); }
+        if (r.ok) {
+          closeMenu();
+          if (GM.sound) GM.sound.build();
+          // t20: scale-in + glow нового здания
+          const slotEl = el('cell-slots' + (menuSlot.cellIdx > 0 ? '-' + menuSlot.cellIdx : ''));
+          const sd = slotEl && slotEl.children[menuSlot.slotIdx];
+          if (sd) sd.classList.add('building-new');
+        }
         else toast(r.err);
         render();
       });
@@ -274,14 +287,14 @@
     p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rc, 1);
-      if (r.ok && GM.sound) GM.sound.convert();
+      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); }
       toast(r.ok ? '💱 ' + r.done : r.err);
       render();
     }));
     p.querySelectorAll('.conv-btn[data-rm]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation();
       const r = GM.market.marketConvert(b.dataset.rm, 1000);
-      if (r.ok && GM.sound) GM.sound.convert();
+      if (r.ok) { if (GM.sound) GM.sound.convert(); heroPulse(); }
       toast(r.ok ? '💱 ×' + r.done : r.err);
       render();
     }));
@@ -385,6 +398,26 @@
     t.classList.add('show');
     clearTimeout(t._to);
     t._to = setTimeout(() => t.classList.remove('show'), 1500);
+  }
+
+  // t20: feedback — float +N при тапе по зданию
+  function spawnFloat(x, y, text, gold) {
+    if (typeof document === 'undefined') return;
+    const f = document.createElement('div');
+    f.className = 'float-text' + (gold ? ' gold' : '');
+    f.textContent = text;
+    f.style.left = x + 'px';
+    f.style.top = y + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 520);
+  }
+  // t20: pulse hero-gold при конверсии
+  function heroPulse() {
+    const h = el('hero-gold');
+    if (!h) return;
+    h.classList.remove('pulse');
+    void h.offsetWidth;
+    h.classList.add('pulse');
   }
 
   let last = Date.now();

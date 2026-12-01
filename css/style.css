@@ -224,3 +224,41 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   opacity: 0.5;
   margin-top: 4px;
 }
+
+/* t20: design — feedback + анимации + ver-badge в footer */
+/* +1 float при тапе по зданию */
+.float-text {
+  position: fixed; z-index: 80; pointer-events: none;
+  font-size: 14px; font-weight: 800; color: var(--neon);
+  text-shadow: 0 0 8px rgba(0, 245, 212, .8);
+  animation: float-up .5s ease-out forwards;
+  transform: translate(-50%, -50%);
+}
+.float-text.gold { color: var(--neon-gold); text-shadow: 0 0 8px rgba(255, 209, 102, .8); }
+@keyframes float-up {
+  0%   { opacity: 0; transform: translate(-50%, -50%); }
+  15%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -160%); }
+}
+/* hero: плавные числа + pulse при конверсии */
+.hero-gold { transition: transform .2s ease, text-shadow .2s ease; display: inline-block; }
+.hero-gold.pulse { animation: hero-pulse .4s ease; }
+@keyframes hero-pulse {
+  30% { transform: scale(1.12); text-shadow: 0 0 28px rgba(255, 209, 102, .9); }
+}
+.hero-rate { transition: opacity .2s ease; animation: rate-pulse 2.4s ease-in-out infinite; }
+@keyframes rate-pulse { 50% { opacity: .8; } }
+/* новое здание: scale-in + glow 1s */
+.building-new { animation: scale-in .3s ease, new-glow 1s ease; }
+@keyframes scale-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes new-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(0, 245, 212, .35); }
+  40% { box-shadow: 0 0 22px rgba(0, 245, 212, .95); }
+}
+/* ver-badge: footer, мелко */
+.ver-badge {
+  position: static;
+  margin: 16px 0 4px;
+  opacity: .3;
+  font-size: 10px;
+}
