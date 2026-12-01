@@ -774,6 +774,15 @@
       }
     }
     if (GM.crafting) GM.crafting.tick(dt); // t44: сброс бафов
+    if (GM.mutation) { // t51: мутация — spawn 0.1%/tick после cooldown
+      const spawned = GM.mutation.tick(dt);
+      if (spawned) {
+        const st = GM.mutation.state(GM.state);
+        toast(st.burnUntil > Date.now() ? '🔥 Мутация сгорела! ×0.5 30s' : '🧬 Мутация! ×3 rate — ' + GM.mutation.buildingName());
+        if (GM.sound) GM.sound.golden();
+        if (GM.particles) GM.particles.burst(window.innerWidth / 2, 80);
+      }
+    }
     if (GM.quests) {
       const done = GM.quests.tick();
       if (done.length) {
@@ -820,6 +829,7 @@
     if (GM.crafting) GM.crafting.mount(); // t44: крафт
     if (GM.research) GM.research.mount(); // t46: наука
     if (GM.weather) GM.weather.mount(); // t49: погода
+    if (GM.mutation) GM.mutation.mount(); // t51: мутация
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

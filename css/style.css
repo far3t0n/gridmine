@@ -567,3 +567,31 @@ body.wx-rain { filter: brightness(0.98) saturate(1.05); }
 body.wx-frost { filter: brightness(1.02) hue-rotate(-20deg); }
 body.wx-heat { filter: brightness(1.05) saturate(1.1); }
 .wx-badge, .wx-info { pointer-events: none; }
+
+/* ===== t51: mutation ===== */
+.mut-badge {
+  display: none;
+  margin-top: 4px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #031;
+  background: linear-gradient(90deg, #40ffa6, #00c878);
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0, 255, 160, .8);
+  animation: mut-pulse 1s ease-in-out infinite;
+}
+.mut-badge.show { display: inline-block; }
+.mut-badge.burn {
+  background: linear-gradient(90deg, #ff5040, #c03000);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 60, 40, .8);
+  animation: mut-pulse .6s ease-in-out infinite;
+}
+@keyframes mut-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.mut-panel { border-color: #0fa; }
+.mut-panel h2 { color: #4fa; }
+.mut-info { font-size: 13px; color: #cfa; text-align: center; padding: 4px 0; }

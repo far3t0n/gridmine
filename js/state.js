@@ -39,6 +39,8 @@
       crystalShop: {},          // t48: магазин кристаллов {id: lvl}
       ascended: false,         // t48: ascension (permanent)
       weather: { mode: 'sunny', modeUntil: 0, nightUntil: 0 }, // t49: погода/день-ночь
+      mutation: { cellIdx: -1, slotIdx: -1, until: 0, burnUntil: 0 }, // t51: мутантные здания
+      mutationCdUntil: 0,        // t51: cooldown мутации
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -98,6 +100,8 @@
       state.crystalShop = (data.crystalShop && typeof data.crystalShop === 'object') ? data.crystalShop : {}; // t48: migration
       state.ascended = !!data.ascended; // t48: migration
       state.weather = (data.weather && typeof data.weather === 'object') ? { mode: String(data.weather.mode || 'sunny'), modeUntil: Number.isFinite(data.weather.modeUntil) ? data.weather.modeUntil : 0, nightUntil: Number.isFinite(data.weather.nightUntil) ? data.weather.nightUntil : 0 } : { mode: 'sunny', modeUntil: 0, nightUntil: 0 }; // t49: migration
+      state.mutation = (data.mutation && typeof data.mutation === 'object') ? { cellIdx: Number.isFinite(data.mutation.cellIdx) ? data.mutation.cellIdx : -1, slotIdx: Number.isFinite(data.mutation.slotIdx) ? data.mutation.slotIdx : -1, until: Number.isFinite(data.mutation.until) ? data.mutation.until : 0, burnUntil: Number.isFinite(data.mutation.burnUntil) ? data.mutation.burnUntil : 0 } : { cellIdx: -1, slotIdx: -1, until: 0, burnUntil: 0 }; // t51: migration
+      state.mutationCdUntil = Number.isFinite(data.mutationCdUntil) ? data.mutationCdUntil : 0; // t51: migration
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {
