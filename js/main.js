@@ -656,6 +656,7 @@
     mountMilestonesPanel();
     mountAchievementsPanel(); // t36
     mountShopPanel(); // t37
+    if (GM.daily) GM.daily.mount(); // t38: daily bonus
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст
