@@ -300,3 +300,6 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
   0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(255,215,0,.6); }
   50% { transform: scale(1.06); box-shadow: 0 0 18px rgba(255,215,0,.95); }
 }
+/* t30: offline panel */
+.offline-body { min-height: 20px; }
+.offline-info { font-size: 13px; color: var(--neon); text-shadow: 0 0 8px rgba(0, 245, 212, .4); }

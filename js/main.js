@@ -530,6 +530,10 @@
     if (GM.offline) {
       GM.offline.setToast(toast);
       GM.offline.mountSavePanel();
+      GM.offline.mountOfflinePanel();
+      // t30: текст toast "Offline: 2h 15m → +500 res"
+      GM.offlineFmt = (r) => 'Offline: ' + GM.offline.fmtDuration(r.seconds) + ' → +' + Math.floor(r.total).toLocaleString('ru-RU') + ' res';
+      GM.offlineRender = () => GM.offline.renderOffline();
       GM.offline.applyOfflineUI();
     }
     // t21: toast, если старому save добавлен Gold Mine (один раз)

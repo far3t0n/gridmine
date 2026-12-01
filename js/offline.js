@@ -44,7 +44,17 @@
     return gains;
   }
 
+  // t30: формат "2h 15m" / "15m" / "45s"
+  function fmtDuration(sec) {
+    sec = Math.floor(sec);
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    if (h > 0) return h + 'h ' + m + 'm';
+    if (m > 0) return m + 'm';
+    return sec + 's';
+  }
+
   // При загрузке: offline = min(cap, now - lastSave)
+  // t30: return {seconds, total, gains} + lastSession в state
   function applyOffline() {
     const s = GM.state;
     const last = s.lastTick || 0;
@@ -57,7 +67,10 @@
     if (!keys.length) return null;
     let total = 0;
     for (const k of keys) total += gains[k];
-    return { seconds: Math.floor(dt), total };
+    const r = { seconds: Math.floor(dt), total, gains };
+    if (GM.offlineFmt) r.text = GM.offlineFmt(r);
+    s.lastSession = { ts: Date.now(), seconds: r.seconds, total: total, gains: gains };
+    return r;
   }
 
   // Export JSON → строка
@@ -140,13 +153,49 @@
     });
   }
 
+  // t30: panel "Offline" — last session
+  function mountOfflinePanel() {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    p.id = 'panel-offline';
+    const h = document.createElement('h2');
+    h.textContent = 'Offline';
+    const body = document.createElement('div');
+    body.className = 'panel-body offline-body';
+    body.innerHTML = '<div class="offline-info" id="offline-info">нет данных</div>';
+    h.addEventListener('click', () => p.classList.toggle('collapsed'));
+    p.appendChild(h);
+    p.appendChild(body);
+    const right = document.querySelector('.layout-right');
+    (right || document.body).appendChild(p);
+  }
+
+  // t30: рендер last session
+  function renderOffline() {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('offline-info');
+    if (!el) return;
+    const s = GM.state;
+    const ls = s.lastSession;
+    if (!ls || !ls.seconds) { el.textContent = 'нет данных'; return; }
+    const parts = Object.keys(ls.gains).map((k) => {
+      const r = GM.RESOURCES.find((x) => x.id === k);
+      return Math.floor(ls.gains[k]) + (r ? ' ' + r.icon : '');
+    });
+    el.textContent = 'последняя: ' + fmtDuration(ls.seconds) + ' → +' + parts.join(' + ');
+  }
+
   GM.offline = {
     cap, capSplit, computeGains, applyOffline, exportSave, importSave, MAX_OFFLINE,
+    fmtDuration,
     setToast: (fn) => { _toast = fn; },
     mountSavePanel,
+    mountOfflinePanel,
+    renderOffline,
     applyOfflineUI: function () {
       const r = GM.offline.applyOffline();
-      if (r && _toast) _toast('Пока вас не было: +' + Math.floor(r.total).toLocaleString('ru-RU') + ' (' + Math.floor(r.seconds / 60) + ' мин)');
+      if (r && _toast) _toast(r.text);
+      if (GM.offlineRender) GM.offlineRender();
       return r;
     },
   };
