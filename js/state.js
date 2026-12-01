@@ -22,6 +22,9 @@
       soundMuted: false,   // t31: mute-статус звука
       tutorialDone: false, // t33: онбординг (3 шага, первый раз)
       trees: [],           // t08: купленные узлы дерева (id)
+      achievements: {},     // t36: достижения {id: ts}
+      totals: { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }, // t36: накоплено за всё время
+      prestiges: 0,         // t36: сколько раз prestige
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -64,6 +67,9 @@
       state.golden = Number.isFinite(data.golden) ? data.golden : 0; // t29
       state.soundMuted = !!data.soundMuted; // t31
       state.tutorialDone = (data.tutorialDone === undefined) ? true : (data.tutorialDone === true); // t33: старые saves (поле отсутствовало) — true
+      state.achievements = (data.achievements && typeof data.achievements === 'object') ? data.achievements : {}; // t36
+      state.totals = Object.assign({ stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }, data.totals); // t36
+      state.prestiges = Number.isFinite(data.prestiges) ? data.prestiges : 0; // t36
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

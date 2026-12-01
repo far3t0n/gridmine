@@ -71,6 +71,7 @@
     const gain = calculateCrystals();
     if (gain < 1) return { ok: false, err: 'нужно 1M золота за всё время' };
     const s = GM.state;
+    s.prestiges = (s.prestiges || 0) + 1; // t36: счётчик для достижений
     s.crystals = (s.crystals || 0) + gain;
     s.gold = 0;
     s.resources = { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 };

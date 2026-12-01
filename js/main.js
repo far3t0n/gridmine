@@ -450,6 +450,34 @@
     btn.disabled = gain < 1;
   }
 
+  // ===== t36: achievements =====
+  function mountAchievementsPanel() {
+    const p = makePanel('Достижения');
+    p.dataset.key = 'ach';
+    p.classList.add('collapsed');
+    const body = p.querySelector('.panel-body');
+    body.innerHTML = '<div class="ach-grid" id="ach-grid"></div><div class="ach-info" id="ach-info"></div>';
+    for (const a of GM.achievements.list) {
+      const d = document.createElement('div');
+      d.id = 'ach-' + a.id;
+      d.className = 'ach-item locked';
+      d.innerHTML = '<span class="ach-icon">' + a.icon + '</span><span class="ach-name">' + a.name + '</span><span class="ach-desc">' + a.desc + '</span>';
+      body.insertBefore(d, body.querySelector('.ach-info'));
+    }
+  }
+
+  function renderAchievements() {
+    if (!GM.achievements) return;
+    const s = GM.state;
+    const st = s.achievements || {};
+    for (const a of GM.achievements.list) {
+      const d = document.getElementById('ach-' + a.id);
+      if (d) d.className = 'ach-item' + (st[a.id] ? ' active' : ' locked');
+    }
+    const info = document.getElementById('ach-info');
+    if (info) info.textContent = GM.achievements.count() + '/' + GM.achievements.list.length;
+  }
+
   function mountSoundBtn() {
     const b = document.createElement('button');
     b.id = 'sound-btn';
@@ -526,7 +554,10 @@
       if (r.id === 'gold') v *= gm; // t29: 2x gold
       if (rc && v > rc.cap) v = rc.cap * rc.soft;
       if (r.id === 'gold') { s.gold += v * dt; earned += v * dt; }
-      else s.resources[r.id] += v * dt;
+      else {
+        s.resources[r.id] += v * dt;
+        if (GM.achievements) { if (!s.totals) s.totals = { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }; s.totals[r.id] = (s.totals[r.id] || 0) + v * dt; } // t36
+      }
     }
     if (GM.prestige) {
       GM.prestige.addEarned(earned);
@@ -539,8 +570,20 @@
     }
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
-      if (made > 0) toast('🔧 +1 инструмент');
+      if (made > 0) {
+        toast('🔧 +1 инструмент');
+        if (GM.achievements) { if (!s.totals) s.totals = { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }; s.totals.tools = (s.totals.tools || 0) + made; } // t36
+      }
       GM.market.marketAutoTick(dt);
+    }
+    // t36: achievements — проверка условий, награды, toast
+    if (GM.achievements) {
+      const unlocked = GM.achievements.tick();
+      if (unlocked.length) {
+        toast('🏆 ' + unlocked[unlocked.length - 1].name + ' (+' + unlocked[unlocked.length - 1].reward.gold + '🪙)');
+        if (GM.sound) GM.sound.milestone();
+        renderAchievements();
+      }
     }
     render();
   }
@@ -569,6 +612,8 @@
     mountConversionPanel();
     mountPrestigePanel();
     mountMilestonesPanel();
+    mountAchievementsPanel(); // t36
+    renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст
     if (GM.particles) GM.particles.start(); // t32: canvas overlay
