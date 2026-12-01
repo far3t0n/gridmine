@@ -87,7 +87,8 @@
     body.className = 'panel-body';
     body.innerHTML = '<div class="save-info" id="save-info">auto-save 30с</div>' +
       '<div class="save-row"><button class="conv-btn" id="save-export">⬇ Export</button>' +
-      '<button class="conv-btn" id="save-import">⬆ Import</button></div>';
+      '<button class="conv-btn" id="save-import">⬆ Import</button>' +
+      '<button class="conv-btn" id="save-reset">🔄 Reset</button></div>';
     h.addEventListener('click', () => p.classList.toggle('collapsed'));
     p.appendChild(h);
     p.appendChild(body);
@@ -115,6 +116,15 @@
         GM.offline._render && GM.offline._render();
       } else {
         if (_toast) _toast('ошибка: невалидный save');
+      }
+    });
+    el('save-reset').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (confirm('Сбросить всё? Кристаллы тоже сгорят.')) {
+        GM.state = GM.freshState();
+        GM.save();
+        if (_toast) _toast('🔄 Reset done');
+        GM.offline._render && GM.offline._render();
       }
     });
   }
