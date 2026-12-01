@@ -38,6 +38,7 @@
       research: { done: {} },    // t46: дерево науки {id: ts} (permanent)
       crystalShop: {},          // t48: магазин кристаллов {id: lvl}
       ascended: false,         // t48: ascension (permanent)
+      weather: { mode: 'sunny', modeUntil: 0, nightUntil: 0 }, // t49: погода/день-ночь
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -96,6 +97,7 @@
       state.research = (data.research && typeof data.research === 'object' && typeof data.research.done === 'object') ? data.research : { done: {} }; // t46: migration
       state.crystalShop = (data.crystalShop && typeof data.crystalShop === 'object') ? data.crystalShop : {}; // t48: migration
       state.ascended = !!data.ascended; // t48: migration
+      state.weather = (data.weather && typeof data.weather === 'object') ? { mode: String(data.weather.mode || 'sunny'), modeUntil: Number.isFinite(data.weather.modeUntil) ? data.weather.modeUntil : 0, nightUntil: Number.isFinite(data.weather.nightUntil) ? data.weather.nightUntil : 0 } : { mode: 'sunny', modeUntil: 0, nightUntil: 0 }; // t49: migration
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

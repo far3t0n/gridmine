@@ -704,6 +704,8 @@
     const rc = GM.trees ? GM.trees.rateCap() : null;
     const smult = GM.shop ? GM.shop.storageMult() : 1; // t37: storage cap
     let earned = 0;
+    // t49: погода — день/ночь, смена режимов
+    if (GM.weather) GM.weather.tick(dt);
     // t29: golden event — chance 1%/tick, 2x gold на 60s
     if (GM.prestige) {
       const triggered = GM.prestige.goldenTick(dt);
@@ -817,6 +819,7 @@
     if (GM.contraband) GM.contraband.mount(); // t43: контрабанда
     if (GM.crafting) GM.crafting.mount(); // t44: крафт
     if (GM.research) GM.research.mount(); // t46: наука
+    if (GM.weather) GM.weather.mount(); // t49: погода
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

@@ -57,7 +57,7 @@
       return false;
     }
     const roll = (typeof rand === 'function' ? rand : Math.random)();
-    const ch = GM.shop ? GM.shop.goldenChance() : GOLDEN_CHANCE; // t37: luck
+    const ch = (GM.shop ? GM.shop.goldenChance() : GOLDEN_CHANCE) * (GM.weather ? GM.weather.mults().goldenChance : 1); // t37: luck, t49: night x2
     if (roll < ch) {
       s.golden = GOLDEN_DURATION;
       return true;
