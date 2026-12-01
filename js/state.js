@@ -19,6 +19,7 @@
       totalGold: 0,       // t11: золото за всё время (для кристаллов)
       milestones: [false, false, false, false, false], // t28: +5% gold за каждое
       golden: 0,           // t29: секунды оставшиеся у золотого события (2x gold)
+      soundMuted: false,   // t31: mute-статус звука
       trees: [],           // t08: купленные узлы дерева (id)
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
@@ -60,6 +61,7 @@
       state.totalGold = data.totalGold || 0;
       state.milestones = Array.isArray(data.milestones) && data.milestones.length === 5 ? data.milestones : [false, false, false, false, false]; // t28
       state.golden = Number.isFinite(data.golden) ? data.golden : 0; // t29
+      state.soundMuted = !!data.soundMuted; // t31
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

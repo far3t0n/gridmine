@@ -441,12 +441,14 @@
     b.id = 'sound-btn';
     b.className = 'sound-btn';
     b.textContent = GM.sound && GM.sound.isEnabled() ? '🔊' : '🔇';
-    b.title = 'Звук';
+    b.classList.toggle('off', !(GM.sound && GM.sound.isEnabled()));
+    b.title = 'Звук (t31)';
     b.addEventListener('click', (e) => {
       e.stopPropagation();
       const on = GM.sound.toggle();
       b.textContent = on ? '🔊' : '🔇';
       b.classList.toggle('off', !on);
+      if (GM.state) GM.state.soundMuted = !on;
     });
     document.body.appendChild(b);
   }
@@ -498,7 +500,7 @@
     // t29: golden event — chance 1%/tick, 2x gold на 60s
     if (GM.prestige) {
       const triggered = GM.prestige.goldenTick(dt);
-      if (triggered) toast('⚡ Золотое событие: 2x gold 60s!');
+      if (triggered) { toast('⚡ Золотое событие: 2x gold 60s!'); if (GM.sound) GM.sound.golden(); }
     }
     const gm = GM.prestige ? GM.prestige.goldenMult() : 1;
     for (const r of GM.RESOURCES) {
@@ -514,6 +516,7 @@
       if (unlocked.length) {
         lastMile = unlocked[unlocked.length - 1];
         toast('🏆 Milestone: ' + fmt(GM.prestige.MILESTONES[lastMile]) + ' 🪙 (+5% gold)');
+        if (GM.sound) GM.sound.milestone();
       }
     }
     if (GM.market) {
@@ -535,6 +538,7 @@
       GM.offlineFmt = (r) => 'Offline: ' + GM.offline.fmtDuration(r.seconds) + ' → +' + Math.floor(r.total).toLocaleString('ru-RU') + ' res';
       GM.offlineRender = () => GM.offline.renderOffline();
       GM.offline.applyOfflineUI();
+      if (GM.sound) GM.sound.offline();
     }
     // t21: toast, если старому save добавлен Gold Mine (один раз)
     if (GM.migrationToast) {

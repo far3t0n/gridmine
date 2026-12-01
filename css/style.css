@@ -303,3 +303,13 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 /* t30: offline panel */
 .offline-body { min-height: 20px; }
 .offline-info { font-size: 13px; color: var(--neon); text-shadow: 0 0 8px rgba(0, 245, 212, .4); }
+
+/* t31: sound button — неон, mobile-first */
+.sound-btn {
+  position: fixed; top: 8px; right: 8px; z-index: 70;
+  background: #131c2a; color: var(--neon); border: 1px solid var(--neon-dim);
+  border-radius: 8px; min-width: 44px; min-height: 44px; font-size: 18px; cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 245, 212, .35);
+}
+.sound-btn:active { transform: scale(.94); }
+.sound-btn.off { color: var(--muted); box-shadow: none; }
