@@ -44,17 +44,23 @@
   }
 
   // Upgrade: gold → уровень+1
+  // t46: Automation II — стоимость -15%
+  function costMult() {
+    return GM.research ? GM.research.mults(GM.state).autoCost : 1;
+  }
+
   function upgrade() {
     const n = next();
     if (!n) return { ok: false, err: 'макс' };
-    if (GM.state.gold < n.cost) return { ok: false, err: 'мало золота' };
-    GM.state.gold -= n.cost;
+    const c = Math.ceil(n.cost * costMult());
+    if (GM.state.gold < c) return { ok: false, err: 'мало золота' };
+    GM.state.gold -= c;
     GM.state.automation = n.id;
-    return { ok: true, level: n.id };
+    return { ok: true, level: n.id, cost: c };
   }
 
   GM.automation = {
-    LEVELS, level, info, next, rateMult,
+    LEVELS, level, info, next, rateMult, costMult,
     clickBuilding, upgrade,
   };
 })();

@@ -67,13 +67,14 @@
     if (!r) return { ok: false, err: 'нет рецепта' };
     const mk = marketCount();
     const treeM = GM.trees && GM.trees.treeOwned('i2') ? 2 : 1;
+    const convM = GM.research ? GM.research.mults(GM.state).conv : 1; // t46: Trade Routes +10% output
     // Ручной: 1x. Market: 2x. Tree i2: 2x.
     const mult = (mk > 0 ? 2 : 1) * treeM;
     let done = 0;
     for (let i = 0; i < count; i++) {
       if (s.resources[r.in] < r.n * mult) break;
       s.resources[r.in] -= r.n * mult;
-      s.resources[r.out] += r.v * mult;
+      s.resources[r.out] += r.v * mult * convM;
       done++;
     }
     return { ok: done > 0, done, err: done === 0 ? 'мало ресурсов' : null };
@@ -101,8 +102,9 @@
         if (s.resources[r.in] >= r.n) { best = r; break; }
       }
       if (best) {
+        const convM = GM.research ? GM.research.mults(GM.state).conv : 1; // t46
         s.resources[best.in] -= best.n;
-        s.resources[best.out] += best.v;
+        s.resources[best.out] += best.v * convM;
         trades++;
       }
     };

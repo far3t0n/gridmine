@@ -513,3 +513,18 @@ body { padding: 12px; max-width: 520px; margin: 0 auto; }
 .craft-badge { position: absolute; top: 4px; right: 8px; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(77,166,255,0.18); border: 1px solid #4da6ff; color: #bfe0ff; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .craft-badge.show { opacity: 1; animation: craftpulse 1.5s infinite; }
 @keyframes craftpulse { 0%,100% { box-shadow: 0 0 4px #4da6ff; } 50% { box-shadow: 0 0 10px #4da6ff; } }
+
+/* ===== t46: research (наука) ===== */
+.research-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.research-node { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px; min-height: 64px; border: 1px solid #2a2a3a; border-radius: 8px; background: rgba(255, 255, 255, 0.02); }
+.research-node.locked { opacity: 0.4; }
+.research-node.done { border-color: rgba(0, 240, 128, 0.4); box-shadow: 0 0 8px rgba(0, 240, 128, 0.15); }
+.research-node:not(.done):not(.locked) { border-color: rgba(0, 255, 200, 0.35); box-shadow: 0 0 8px rgba(0, 255, 200, 0.15); }
+.research-node.done .research-name::after { content: ' ✔'; color: #0f8; }
+.research-icon { font-size: 18px; }
+.research-name { font-weight: 600; font-size: 12px; color: #e0e0ff; }
+.research-desc { font-size: 10px; color: #888; }
+.research-btn { background: linear-gradient(135deg, #14332a, #1e5f4a); color: #cfe; border: 1px solid #0fc; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; min-height: 34px; }
+.research-btn:active { transform: scale(0.97); }
+.research-btn:disabled { opacity: 0.4; cursor: default; border-color: #554; color: #887; background: none; }
+.research-info { margin-top: 8px; font-size: 12px; color: #0fc; text-align: center; }

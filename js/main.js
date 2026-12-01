@@ -66,8 +66,9 @@
     if (badge) badge.textContent = 'L' + lvl.id + ' ×' + lvl.rateMult;
     const btn = el('auto-upgrade');
     if (nx) {
-      btn.textContent = 'L' + nx.id + ' ×' + nx.rateMult + ' (' + fmt(nx.cost) + '🪙)';
-      btn.disabled = GM.state.gold < nx.cost;
+      const ac = GM.automation.costMult ? Math.ceil(nx.cost * GM.automation.costMult()) : nx.cost; // t46: Automation II -15%
+      btn.textContent = 'L' + nx.id + ' ×' + nx.rateMult + ' (' + fmt(ac) + '🪙)';
+      btn.disabled = GM.state.gold < ac;
     } else {
       btn.textContent = 'максимум';
       btn.disabled = true;
@@ -721,6 +722,7 @@
     if (GM.syndicate) GM.syndicate.mount(); // t42: syndicate
     if (GM.contraband) GM.contraband.mount(); // t43: контрабанда
     if (GM.crafting) GM.crafting.mount(); // t44: крафт
+    if (GM.research) GM.research.mount(); // t46: наука
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

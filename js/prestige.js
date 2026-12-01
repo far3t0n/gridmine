@@ -11,7 +11,8 @@
   // Кристаллы, которые можно получить при prestige сейчас
   function calculateCrystals() {
     const total = GM.state.totalGold || 0;
-    return Math.floor(Math.sqrt(total / PER_CRYSTAL));
+    const bonus = GM.research ? GM.research.mults(GM.state).crystalBonus : 0; // t46: Deep Veins +1
+    return Math.max(0, Math.floor(Math.sqrt(total / PER_CRYSTAL)) + bonus);
   }
 
   // Суммарный множитель rate: ×(1 + 0.1 × crystals)
