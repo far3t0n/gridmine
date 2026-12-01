@@ -210,3 +210,69 @@ ok('buy m1 no gold', !T.buyNode('m1').ok);
 // save/load trees
 s.trees = ['m1', 'm2'];
 ok('treeMult m1+m2 iron 1.5*1.25=1.875', Math.abs(T.treeMult().iron - 1.875) < 1e-9);
+
+
+// ===== T09: дерево Промышленность =====
+const T9 = GM.trees;
+// i1: Smithy ×2
+GM.state = GM.freshState(); s = GM.state; s.gold = 10000;
+GM.build(0, 1, 'smithy');
+s.resources.iron = 100; s.resources.coal = 100;
+const before1 = s.tools;
+C.smithyTick(10);
+const base1 = s.tools - before1;
+GM.state = GM.freshState(); s = GM.state; s.gold = 10000;
+GM.build(0, 1, 'smithy');
+T9.buyNode('i1');
+s.resources.iron = 100; s.resources.coal = 100;
+C.smithyTick(10);
+ok('i1 Smithy x2 (2 tools)', s.tools === base1 * 2);
+
+// i2: Market x2 (10 stone -> 10 gold per press)
+GM.state = GM.freshState(); s = GM.state; s.gold = 10000;
+GM.build(0, 1, 'market');
+T9.buyNode('i1'); T9.buyNode('i2');
+s.resources.stone = 100;
+const mc9 = C.marketConvert('stone_to_gold', 1);
+ok('i2 Market x2 (1 press = 20 stone -> 10 gold)', mc9.ok && mc9.done === 1 && s.resources.stone === 80 && s.resources.gold === 10);
+ok('i2 batch 3 (60 stone -> 30 gold)', C.marketConvert('stone_to_gold', 3).done === 3 && s.resources.stone === 20 && s.resources.gold === 40);
+
+// i3: Factory building +1/s all
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+GM.build(0, 1, 'quarry');
+ok('factory locked before i3', !GM.build(0, 2, 'factory').ok);
+GM.automation.upgrade(); // L2
+T9.buyNode('i1'); T9.buyNode('i2'); T9.buyNode('i3');
+ok('factory unlocked after i3', GM.build(0, 2, 'factory').ok);
+ok('factoryCount=1', GM.factoryCount() === 1);
+const r9 = GM.rates();
+ok('factory +1/s stone', Math.abs(r9.stone - 2) < 1e-9); // quarry 1*1 + factory 1
+ok('factory +1/s gold (no gold mine)', Math.abs(r9.gold - 1) < 1e-9);
+
+// i4: energy x2
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+GM.build(0, 1, 'quarry');
+GM.automation.upgrade();
+T9.buyNode('i1'); T9.buyNode('i2'); T9.buyNode('i3'); T9.buyNode('i4');
+GM.build(0, 2, 'factory');
+const r10 = GM.rates();
+ok('i4 x2 all (quarry 1*2 + factory 1*2 = 4)', Math.abs(r10.stone - 4) < 1e-9);
+
+// i5: auto-convert (i2 x2: 2 trades per 2s)
+GM.state = GM.freshState(); s = GM.state; s.gold = 100000;
+GM.build(0, 1, 'market');
+T9.buyNode('i1'); T9.buyNode('i2'); T9.buyNode('i3'); T9.buyNode('i4'); T9.buyNode('i5');
+s.resources.stone = 100;
+s.marketAutoProgress = 0;
+const trades = C.marketAutoTick(2);
+ok('i5 auto trade 2 in 2s (i2 x2)', trades === 2 && s.resources.stone === 80 && s.resources.gold === 10);
+const trades2 = C.marketAutoTick(2);
+ok('i5 auto trade again x2', trades2 === 2 && s.resources.gold === 20);
+
+// sequence: industry nodes in order
+GM.state = GM.freshState(); s = GM.state; s.gold = 100;
+ok('i2 before i1 fail', !T9.buyNode('i2').ok);
+ok('i5 before others fail', !T9.buyNode('i5').ok);
+ok('nextNode industry = i1', T9.nextNode('industry') && T9.nextNode('industry').id === 'i1');
+// mining sequence still works
+ok('nextNode mining = m1', T9.nextNode() && T9.nextNode().id === 'm1');

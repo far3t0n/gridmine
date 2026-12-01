@@ -12,6 +12,8 @@
     { id: 'gold_mine',  name: 'Gold Mine',   icon: '🪙', resource: 'gold',   rate: 0.5, cost: 50  },
     { id: 'smithy',     name: 'Smithy',      icon: '🏭', resource: null,     rate: 0,   cost: 100 },
     { id: 'market',     name: 'Market',      icon: '🏪', resource: null,     rate: 0,   cost: 100 },
+    // t09: Factory — открывается узлом «Заводы» (+1/с всех ресурсов)
+    { id: 'factory',    name: 'Factory',     icon: '🏗', resource: null,     rate: 0,   cost: 200, unlock: 'i3' },
   ];
 
   const byId = {};
@@ -26,6 +28,7 @@
     const cell = GM.state.cells[cellIdx];
     const b = byId[buildingId];
     if (!cell || !b) return { ok: false, err: 'нет' };
+    if (b.unlock && !(GM.trees && GM.trees.treeOwned(b.unlock))) return { ok: false, err: 'нужен узел: ' + GM.trees.byId[b.unlock].name };
     if (!canBuild(cell, slotIdx)) return { ok: false, err: 'занято' };
     if (GM.state.gold < b.cost) return { ok: false, err: 'мало золота' };
     GM.state.gold -= b.cost;
@@ -75,7 +78,9 @@
   function rates() {
     const r = { stone: 0, wood: 0, iron: 0, coal: 0, gold: 0 };
     const cm = GM.cellMult ? GM.cellMult() * GM.scaleDebuff() : 1;
-    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm;
+    const indM = GM.trees ? GM.trees.industryMult() : 1;
+    const indF = GM.trees ? GM.trees.industryFlat() : 0;
+    const am = (GM.automation ? GM.automation.rateMult() : 1) * (GM.market ? GM.market.toolBonus() : 1) * cm * indM;
     GM.state.cells.forEach((cell, ci) => {
       cell.slots.forEach((slot, si) => {
         if (!slot) return;
@@ -86,9 +91,19 @@
           const tm = GM.trees ? GM.trees.treeMult()[b.resource] : 1;
           r[b.resource] += b.rate * mult * am * tm;
         }
+        // t09: Factory — +1/с всех ресурсов
+        if (slot.type === 'factory') {
+          for (const k of ['stone','wood','iron','coal','gold']) r[k] += 1 * (GM.automation ? GM.automation.rateMult() : 1) * cm * indM;
+        }
       });
     });
     return r;
+  }
+
+  function factoryCount() {
+    let n = 0;
+    GM.state.cells.forEach((cell) => cell.slots.forEach((s) => { if (s && s.type === 'factory') n++; }));
+    return n;
   }
 
   // Скорость конверсии (Smithy) — используется в t06
@@ -106,6 +121,7 @@
 
   GM.BUILDINGS = BUILDINGS;
   GM.buildingById = byId;
+  GM.factoryCount = factoryCount;
   GM.canBuild = canBuild;
   GM.build = build;
   GM.demolish = demolish;

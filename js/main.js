@@ -114,10 +114,11 @@
       const row = document.createElement('div');
       const afford = s.gold >= b.cost;
       const occupied = cell.slots[menuSlot.slotIdx] !== null;
-      row.className = 'slot-menu-item' + ((afford && !occupied) ? '' : ' disabled');
+      const locked = b.unlock && !(GM.trees && GM.trees.treeOwned(b.unlock));
+      row.className = 'slot-menu-item' + ((afford && !occupied && !locked) ? '' : ' disabled');
       row.innerHTML = '<span class="mi-icon">' + b.icon + '</span><span class="mi-name">' +
         b.name + '</span><span class="mi-rate">' +
-        (b.rate ? b.rate + '/s' : 'конверсия') + '</span><span class="mi-cost">' + b.cost + '</span>';
+        (b.rate ? b.rate + '/s' : (locked ? '🔒 ' + GM.trees.byId[b.unlock].name : 'конверсия')) + '</span><span class="mi-cost">' + b.cost + '</span>';
       row.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = GM.build(menuSlot.cellIdx, menuSlot.slotIdx, b.id);
@@ -142,42 +143,53 @@
   
 
   // ===== t08: дерево Добыча =====
-  function mountTreesPanel() {
+  function mountTreeList(arr, title, icon) {
     const p = document.createElement('div');
     p.className = 'panel';
     let rows = '';
-    for (const n of GM.trees.TREE_MINING) {
+    for (const n of arr) {
       rows += '<div class="tree-node" id="tree-' + n.id + '">' +
         '<span class="tn-name">' + n.name + '</span>' +
         '<span class="tn-desc">' + n.desc + '</span>' +
         '<button class="conv-btn tree-btn" id="treebuy-' + n.id + '"></button></div>';
     }
-    p.innerHTML = '<h2>Добыча</h2><div class="tree-list">' + rows + '</div>';
+    p.innerHTML = '<h2>' + title + '</h2><div class="tree-list">' + rows + '</div>';
     const first = document.querySelector('.panel');
     document.body.insertBefore(p, first);
-    for (const n of GM.trees.TREE_MINING) {
+    for (const n of arr) {
       document.getElementById('treebuy-' + n.id).addEventListener('click', (e) => {
         e.stopPropagation();
         const r = GM.trees.buyNode(n.id);
-        toast(r.ok ? '⛏ ' + n.name : r.err);
+        toast(r.ok ? icon + ' ' + n.name : r.err);
         render();
       });
     }
   }
 
-  function renderTrees() {
-    if (!GM.trees) return;
+  function mountTreesPanel() {
+    mountTreeList(GM.trees.TREE_INDUSTRY, 'Промышленность', '🏭');
+    mountTreeList(GM.trees.TREE_MINING, 'Добыча', '⛏');
+  }
+
+  function renderTree(arr) {
     const s = GM.state;
-    for (const n of GM.trees.TREE_MINING) {
+    for (const n of arr) {
       const owned = GM.trees.treeOwned(n.id);
       const nodeEl = document.getElementById('tree-' + n.id);
       const btn = document.getElementById('treebuy-' + n.id);
       if (!nodeEl) return;
       nodeEl.className = 'tree-node' + (owned ? ' owned' : '');
-      const prevOk = n.id === 'm1' || GM.trees.treeOwned(GM.trees.TREE_MINING[GM.trees.TREE_MINING.findIndex((t) => t.id === n.id) - 1].id);
+      const idx = arr.findIndex((t) => t.id === n.id);
+      const prevOk = idx === 0 || GM.trees.treeOwned(arr[idx - 1].id);
       btn.disabled = owned || !prevOk || s.gold < n.cost;
       btn.textContent = owned ? '✓' : fmt(n.cost) + ' 🪙';
     }
+  }
+
+  function renderTrees() {
+    if (!GM.trees) return;
+    renderTree(GM.trees.TREE_MINING);
+    renderTree(GM.trees.TREE_INDUSTRY);
   }
 
   function mountCellsPanel() {
@@ -311,6 +323,7 @@
     if (GM.market) {
       const made = GM.market.smithyTick(dt);
       if (made > 0) toast('🔧 +1 инструмент');
+      GM.market.marketAutoTick(dt);
     }
     render();
   }

@@ -17,6 +17,11 @@ try {
     'conv-recipes': out.includes('conv-recipes'),
     'conv-smithy': out.includes('conv-smithy'),
     'conv-buytool': out.includes('conv-buytool'),
+    'industry tree panel': out.includes('Промышленность'),
+    'mining tree panel': out.includes('Добыча'),
+    'industry node i1': out.includes('tree-i1'),
+    'industry node i5': out.includes('tree-i5'),
+    'mining node m1': out.includes('tree-m1'),
   };
   console.log('items:', items, JSON.stringify(checks));
   const pass = Object.values(checks).every(Boolean);

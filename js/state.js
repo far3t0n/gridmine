@@ -14,6 +14,7 @@
       tools: 0,          // t06: инструменты (Smithy)
       toolsOwned: 0,     // t06: купленные уровни инструментов
       smithyProgress: 0, // t06: 0..1
+      marketAutoProgress: 0, // t09: 0..1 (i5)
       trees: [],           // t08: купленные узлы дерева (id)
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
@@ -49,6 +50,7 @@
       state.tools = data.tools || 0;
       state.toolsOwned = data.toolsOwned || 0;
       state.smithyProgress = data.smithyProgress || 0;
+      state.marketAutoProgress = data.marketAutoProgress || 0;
       state.trees = Array.isArray(data.trees) ? data.trees : [];
       if (GM.ensureCells) GM.ensureCells();
       return state;

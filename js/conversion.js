@@ -40,8 +40,9 @@
     if (s.smithyProgress === undefined) s.smithyProgress = 0;
     const n = smithyCount();
     if (n === 0) return 0;
+    const treeM = GM.trees && GM.trees.treeOwned('i1') ? 2 : 1; // t09: Конверсия — Smithy ×2
     let made = 0;
-    let p = s.smithyProgress + (dt / 10) * (GM.convRate ? GM.convRate() : 1) * n;
+    let p = s.smithyProgress + (dt / 10) * (GM.convRate ? GM.convRate() : 1) * n * treeM;
     while (p >= 1) {
       if (s.resources.iron >= 5 && s.resources.coal >= 5) {
         s.resources.iron -= 5;
@@ -63,15 +64,46 @@
     const s = GM.state;
     const r = MARKET_RECIPES.find((x) => x.id === recipeId);
     if (!r) return { ok: false, err: 'нет рецепта' };
-    if (marketCount() === 0) return { ok: false, err: 'нет Market' };
+    const mk = marketCount();
+    if (mk === 0) return { ok: false, err: 'нет Market' };
+    const treeM = GM.trees && GM.trees.treeOwned('i2') ? 2 : 1; // t09: Оптовая торговля — Market ×2
     let done = 0;
     for (let i = 0; i < count; i++) {
-      if (s.resources[r.in] < r.n) break;
-      s.resources[r.in] -= r.n;
-      s.resources[r.out] += r.v;
+      if (s.resources[r.in] < r.n * treeM) break;
+      s.resources[r.in] -= r.n * treeM;
+      s.resources[r.out] += r.v * treeM;
       done++;
     }
     return { ok: done > 0, done, err: done === 0 ? 'мало ресурсов' : null };
+  }
+
+  // t09: Авто-конверсия (i5) — Market авто торгует (i2 даёт ×2)
+  function marketAutoTick(dt) {
+    const s = GM.state;
+    if (!(GM.trees && GM.trees.treeOwned('i5'))) return 0;
+    const mk = marketCount();
+    if (mk === 0) return 0;
+    const x2 = GM.trees.treeOwned('i2') ? 2 : 1;
+    if (s.marketAutoProgress === undefined) s.marketAutoProgress = 0;
+    let trades = 0;
+    let p = s.marketAutoProgress + dt * 0.5 * mk * x2;
+    const doTrade = () => {
+      let best = null;
+      for (const r of MARKET_RECIPES) {
+        if (s.resources[r.in] >= r.n) { best = r; break; }
+      }
+      if (best) {
+        s.resources[best.in] -= best.n;
+        s.resources[best.out] += best.v;
+        trades++;
+      }
+    };
+    while (p >= 1) {
+      p -= 1;
+      doTrade();
+    }
+    s.marketAutoProgress = p;
+    return trades;
   }
 
   // Множитель rate от инструментов: 1 + 0.25 + 0.5 + 1.0
@@ -105,7 +137,7 @@
 
   GM.market = {
     MARKET_RECIPES, TOOL_LEVELS,
-    smithyCount, marketCount, smithyTick, marketConvert,
+    smithyCount, marketCount, smithyTick, marketConvert, marketAutoTick,
     toolBonus, toolInfo, buyTool,
   };
 })();
