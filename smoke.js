@@ -13,6 +13,10 @@ try {
     'res-gold item': out.includes('res-item res-gold'),
     'rates shown': out.includes('ri-rate'),
     'hero-gold': out.includes('id="hero-gold"'),
+    'conversion panel': out.includes('conv-smithy'),
+    'conv-recipes': out.includes('conv-recipes'),
+    'conv-smithy': out.includes('conv-smithy'),
+    'conv-buytool': out.includes('conv-buytool'),
   };
   console.log('items:', items, JSON.stringify(checks));
   const pass = Object.values(checks).every(Boolean);

@@ -14,6 +14,7 @@
     el('hero-gold').textContent = fmt(s.gold);
     el('hero-rate').textContent = rates.gold.toFixed(1) + '/s';
     renderAuto();
+    renderConversion();
     for (const r of GM.RESOURCES) {
       el('res-' + r.id).textContent = fmt(s.resources[r.id]);
       el('resrate-' + r.id).textContent = rates[r.id].toFixed(1) + '/s';
@@ -136,6 +137,67 @@
     if (m) m.innerHTML = '';
   }
 
+  
+
+  function mountConversionPanel() {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    let rows = '';
+    for (const r of GM.market.MARKET_RECIPES) {
+      rows += '<div class="conv-row"><span class="conv-name">' + r.name + '</span><button class="conv-btn" data-rc="' + r.id + '">×1</button><button class="conv-btn" data-rm="' + r.id + '">max</button></div>';
+    }
+    p.innerHTML = '<h2>Конверсия</h2>' +
+      '<div class="conv-sub" id="conv-smithy">Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (авто)</div>' +
+      '<div id="conv-recipes">' + rows + '</div>' +
+      '<div class="conv-tools"><span class="conv-tools-label" id="conv-tools"></span><button class="conv-btn tool-btn" id="conv-buytool"></button></div>';
+    document.body.insertBefore(p, el('res-panel').closest('.panel'));
+    p.querySelectorAll('.conv-btn[data-rc]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.market.marketConvert(b.dataset.rc, 1);
+      toast(r.ok ? '💱 ' + r.done : r.err);
+      render();
+    }));
+    p.querySelectorAll('.conv-btn[data-rm]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.market.marketConvert(b.dataset.rm, 1000);
+      toast(r.ok ? '💱 ×' + r.done : r.err);
+      render();
+    }));
+    el('conv-buytool').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const r = GM.market.buyTool();
+      toast(r.ok ? '🔧 ' + r.name : r.err);
+      render();
+    });
+  }
+
+  function renderConversion() {
+    if (!GM.market) return;
+    const s = GM.state;
+    const m = GM.market;
+    const sm = m.smithyCount();
+    const mk = m.marketCount();
+    const convMult = Math.round(((GM.convRate ? GM.convRate() : 1) - 1) * 100);
+    el('conv-smithy').textContent = sm > 0
+      ? 'Smithy ×' + sm + ' (+' + convMult + '% бонуса): 5 ⚙️ + 5 ⬛ → 1 🔧 · 🔧 ' + s.tools + ' · ' + Math.floor((s.smithyProgress || 0) * 100) + '%'
+      : 'Smithy: 5 ⚙️ + 5 ⬛ → 1 🔧 (построй Smithy)';
+    for (const r of m.MARKET_RECIPES) {
+      const can = mk > 0 && s.resources[r.in] >= r.n;
+      document.querySelectorAll('.conv-btn[data-rc="' + r.id + '"]')[0].disabled = !can;
+      document.querySelectorAll('.conv-btn[data-rm="' + r.id + '"]')[0].disabled = !can;
+    }
+    const ti = m.toolInfo();
+    el('conv-tools').textContent = '🔧 ' + s.tools + ' · rate +' + Math.round(ti.bonus * 100) + '%';
+    const bt = el('conv-buytool');
+    if (ti.next) {
+      bt.textContent = '→ ' + ti.next.name + ' (' + fmt(ti.next.cost) + '🪙 + 1🔧)';
+      bt.disabled = s.tools < 1 || s.gold < ti.next.cost;
+    } else {
+      bt.textContent = 'максимум';
+      bt.disabled = true;
+    }
+  }
+
   function toast(msg) {
     let t = el('toast');
     if (!t) {
@@ -161,6 +223,10 @@
       if (r.id === 'gold') s.gold += rates.gold * dt;
       else s.resources[r.id] += rates[r.id] * dt;
     }
+    if (GM.market) {
+      const made = GM.market.smithyTick(dt);
+      if (made > 0) toast('🔧 +1 инструмент');
+    }
     render();
   }
 
@@ -168,6 +234,7 @@
     GM.load();
     GM.mountResPanel();
     mountAutoPanel();
+    mountConversionPanel();
     document.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#slot-menu')) return;
       closeMenu();
