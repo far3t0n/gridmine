@@ -26,7 +26,9 @@
       totals: { stone: 0, wood: 0, iron: 0, coal: 0, tools: 0 }, // t36: накоплено за всё время
       prestiges: 0,         // t36: сколько раз prestige
       shop: {},             // t37: магазин {id: lvl}
-      daily: { lastClaim: 0, streak: 0 }, // t38: ежедневный бонус
+      daily: { lastClaim: 0, streak: 0 }, // t38
+      boss: null,              // t39: {type,hp,max,until}
+      bossCdUntil: 0,          // t39: cooldown boss-спавна: ежедневный бонус
       // slot 0 = hub (fixed)
       lastTick: Date.now(),
     };
@@ -74,6 +76,8 @@
       state.prestiges = Number.isFinite(data.prestiges) ? data.prestiges : 0; // t36
       state.shop = (data.shop && typeof data.shop === "object") ? data.shop : {}; // t37
       state.daily = (data.daily && typeof data.daily === 'object') ? { lastClaim: Number.isFinite(data.daily.lastClaim) ? data.daily.lastClaim : 0, streak: Number.isFinite(data.daily.streak) ? data.daily.streak : 0 } : { lastClaim: 0, streak: 0 }; // t38
+      state.boss = (data.boss && typeof data.boss === 'object' && data.boss.type && Number.isFinite(data.boss.hp) && data.boss.hp > 0) ? data.boss : null; // t39
+      state.bossCdUntil = Number.isFinite(data.bossCdUntil) ? data.bossCdUntil : 0; // t39
       if (GM.ensureCells) GM.ensureCells();
       // t21: migration — старый save получает Gold Mine в слоте 2 (один раз, при load)
       if (!state.cells[0].slots[2]) {

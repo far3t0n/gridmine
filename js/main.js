@@ -619,6 +619,17 @@
       GM.market.marketAutoTick(dt);
     }
     // t36: achievements — проверка условий, награды, toast
+    // t39: boss event — 0.5%/tick spawn, 5min cooldown
+    if (GM.boss) {
+      GM.boss.tick(dt);
+      if (!GM.boss.active()) {
+        const spawned = GM.boss.spawn();
+        if (spawned) {
+          toast(spawned.icon + ' BOSS: ' + spawned.name + ' — плати или бей!');
+          if (GM.sound) GM.sound.golden();
+        }
+      }
+    }
     if (GM.achievements) {
       const unlocked = GM.achievements.tick();
       if (unlocked.length) {
@@ -657,6 +668,7 @@
     mountAchievementsPanel(); // t36
     mountShopPanel(); // t37
     if (GM.daily) GM.daily.mount(); // t38: daily bonus
+    if (GM.boss) GM.boss.mount(); // t39: boss event
     renderAchievements();
     mountSoundBtn();
     if (GM.share) GM.share.mount(toast); // t34: share-карточка + текст

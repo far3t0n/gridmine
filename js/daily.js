@@ -37,18 +37,18 @@
   function render() {
     if (!panel) return;
     const now = Date.now();
-    const d = d();
+    const dd2 = d();
     const avail = available(now);
-    const g = reward(d.streak);
-    streakEl.textContent = '🔥 x' + (d.streak + (avail ? 1 : 0));
+    const g = reward(dd2.streak);
+    streakEl.textContent = '🔥 x' + (dd2.streak + (avail ? 1 : 0));
     rewardEl.textContent = avail ? '' : nextIn(now);
     btn.disabled = !avail;
     btn.textContent = avail ? '🎁 Claim (' + g + '🪙)' : '🎁 ' + (g + '🪙');
     panel.classList.toggle('ready', avail);
   }
   function nextIn(now) {
-    const d = d();
-    const ms = DAY - (now - (d.lastClaim || 0));
+    const dd2 = d();
+    const ms = DAY - (now - (dd2.lastClaim || 0));
     if (ms <= 0) return '';
     const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
     return h > 0 ? h + 'ч ' + m + 'м' : m + 'м';
